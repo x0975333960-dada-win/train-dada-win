@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大大升學新人培訓工作台</title>
+<meta name="description" content="大大升學新人培訓工作台（同仁專用）">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#ececee);--mut:light-dark(#5d6168,#9a9ea6);--line:light-dark(#d4d6da,#2d3035);--acc:#ff4f00;--accs:light-dark(#ffe9df,#3a2116);--ok:light-dark(#0f7a4a,#46c98b);--oks:light-dark(#e1f4ea,#15301f);--warn:light-dark(#a35a00,#f0a640);--warns:light-dark(#fff1dc,#33260f);--bad:light-dark(#b3261e,#ff7d73);--bads:light-dark(#fde7e5,#3a1917);--blk:light-dark(#111,#ececee)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button.p{background:var(--blk);color:var(--bg);border-color:var(--blk)}button.a{background:var(--acc);color:#fff;border-color:var(--acc)}button.s{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);width:100%}textarea{min-height:120px;resize:vertical}
+.scroll{overflow-x:auto}pre{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:start;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}th{font-size:13px;color:var(--mut);font-weight:500}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}.mut{color:var(--mut)}.sm{font-size:14px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.bd{display:inline-block;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--line);white-space:nowrap}.bd.ok{background:var(--oks);color:var(--ok)}.bd.w{background:var(--warns);color:var(--warn)}.bd.b{background:var(--bads);color:var(--bad)}.bd.a{background:var(--accs);color:var(--acc)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--blk);color:var(--bg);padding:26px 0 0}
+.hd{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-end}
+header h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.01em}
+header p{margin:6px 0 0;opacity:.75;font-size:15px}
+#who{border:1px solid color-mix(in srgb,var(--bg) 30%,transparent);border-radius:10px;padding:10px 14px;font-size:14px;max-width:420px}
+#who b{color:var(--acc);font-weight:600}
+.scale{margin-top:22px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}
+.scale div{padding:14px 12px 16px;border-inline-start:1px solid color-mix(in srgb,var(--bg) 25%,transparent)}.scale div:first-child{border:0;padding-inline-start:0}
+.scale b{display:block;font-size:clamp(26px,4vw,38px);font-weight:500;line-height:1}.scale span{font-size:13px;opacity:.7}
+.scale .hot b{color:var(--acc)}
+@media(max-width:700px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}.scale div:nth-child(4){border:0;padding-inline-start:0}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 12px;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;font-size:15px}
+nav a.on{color:var(--ink);border-color:var(--acc);font-weight:500}
+#note{margin:16px auto 0}
+#note:empty{display:none}
+</style>
+<header>
+  <div class="wrap">
+    <div class="hd">
+      <div><h1>新人培訓工作台</h1><p>大大升學・五類角色 × 八階段</p></div>
+      <div id="who">正在確認登入身份…</div>
+    </div>
+    <div class="scale" id="stats">
+      <div><b id="s1">–</b><span>培訓中人數</span></div>
+      <div class="hot"><b id="s2">–</b><span>待檢查</span></div>
+      <div><b id="s3">–</b><span>待確認派發</span></div>
+      <div><b id="s4">–</b><span>逾期未提交</span></div>
+      <div><b id="s5">–</b><span>已結業</span></div>
+    </div>
+  </div>
+</header>
+<nav><div class="wrap" id="tabs"></div></nav>
+<div class="wrap"><div id="note" class="card sm"></div></div>
+
+<style>
+main.wrap{padding-top:22px;padding-bottom:60px}
+section{display:none}section.on{display:block}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col h3{display:flex;justify-content:space-between;font-size:15px;padding:0 2px 8px;border-bottom:2px solid var(--ink);margin-bottom:10px}
+.col.hot h3{border-color:var(--acc)}
+.tk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px}
+.tk .t{font-weight:600;font-size:15px}.tk .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tk details{margin-top:8px}.tk summary{cursor:pointer;color:var(--mut)}
+.box{white-space:pre-wrap;background:var(--bg);border-radius:8px;padding:10px;margin-top:6px;font-size:14px;max-height:260px;overflow:auto}
+.empty{color:var(--mut);font-size:14px;padding:6px 2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:900px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin:6px 0 18px}
+.steps button{min-height:64px;padding:8px 6px;text-align:start;font-size:13px;line-height:1.3;border-radius:8px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.steps button b{font-size:18px;font-weight:500}.steps .done{background:var(--blk);color:var(--bg);border-color:var(--blk)}.steps .cur{border:2px solid var(--acc)}.steps .sel{outline:3px solid var(--acc);outline-offset:1px}
+@media(max-width:800px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+dl{margin:0;display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px 12px}dt{color:var(--mut);font-size:14px}dd{margin:0}
+ul.l{margin:6px 0 0;padding-inline-start:20px}ul.l li{margin:3px 0}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.big{font-size:40px;font-weight:500;line-height:1}
+.hrow{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.tl{border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:14px}.tl div{position:relative;margin:8px 0;font-size:14px}.tl div::before{content:"";position:absolute;inset-inline-start:-20px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--line)}.tl div.ok::before{background:var(--ok)}.tl div.w::before{background:var(--acc)}
+</style>
+<main class="wrap">
+  <section id="board"></section>
+  <section id="journey"></section>
+  <section id="certs"></section>
+  <section id="audit"></section>
+  <section id="scores"></section>
+  <section id="tracking"></section>
+  <section id="resources"></section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:5vh 14px;z-index:20;overflow:auto}
+#ov.on{display:flex}
+#dlg{background:var(--card);border-radius:14px;padding:22px;width:min(620px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#dlg h2{margin-bottom:14px}#dlg label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+#dlg .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.pk{position:relative}.pk ul{position:absolute;z-index:3;left:0;right:0;top:100%;margin:2px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:8px;max-height:220px;overflow:auto}
+.pk ul:empty{display:none}.pk li button{width:100%;text-align:start;border:0;min-height:40px}
+.pk .chosen{margin-top:6px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--blk);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;z-index:30;display:none;max-width:90vw}
+#toast.on{display:block}
+</style>
+<div id="ov"><div id="dlg" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<style>
+#login{max-width:420px;margin:40px auto}#login h2{margin-bottom:8px}#login label{display:block;font-size:14px;color:var(--mut);margin:14px 0 4px}
+#who button{min-height:32px;margin-top:6px;font-size:13px;background:transparent;color:inherit;border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+</style>
+<script>
+{
+const API_URL = '__API_URL__';
+let LIB = null, RM = {}, SB = {}, CERTS = {bound:[], advanced:[], note:''}, MANUS = {}, SYS = [], HUB = null, ROLES = [];
+function setLib(L){ LIB = L; RM = L.ROLE_META; SB = L.STAGES_BY_ROLE; CERTS = L.CERTS; MANUS = L.MANUS_SPEC; SYS = L.SYSTEM_LINKS; HUB = L.RESOURCE_HUB; ROLES = Object.keys(SB); if(!V.manusRole) V.manusRole = ROLES[0]; }
+const TH = 80, OVERDUE = 3;
+const TABS = [['board','訓練看板'],['journey','成長旅程'],['certs','認證與連結'],['audit','稽核複核'],['scores','評分看板'],['tracking','長期追蹤'],['resources','資源中心']];
+const ST = {wait:'待提交', check:'待檢查', confirm:'待確認', pass:'已通過', grad:'已結業', redo:'打回重做'};
+let D = {me:null, mode:'guest', people:[], tasks:[], links:{}, mentors:[], names:{}, aiReady:false, today:''};
+const V = {ready:false, jSel:null, jStage:0, period:30, manusRole:'', tab:'board'};
+let TOKEN = ''; try{ TOKEN = localStorage.getItem('dd-token') || ''; }catch(_){}
+const keep = t => { try{ t ? localStorage.setItem('dd-token', t) : localStorage.removeItem('dd-token'); }catch(_){} };
+
+const $ = id => document.getElementById(id);
+const e = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const today = () => { const d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+const pday = s => { const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||''); return m ? new Date(+m[1],m[2]-1,+m[3]) : null; };
+const fmt = t => { if(!t) return ''; const d=new Date(t); return (d.getMonth()+1)+'/'+d.getDate()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); };
+const nm = no => D.names[no] || (D.people.find(p=>p.no===no)||{}).name || no || '—';
+const rl = r => (RM[r]||{}).label || (D.roleLabels||{})[r] || r || '—';
+const lib = r => SB[r] || SB['師資'];
+const safeUrl = u => /^https:[/][/]/.test(u||'') ? u : '';
+const link = (name, fb) => { const u = safeUrl(D.links[name]) || safeUrl(fb); return u ? `<a href="${e(u)}" target="_blank" rel="noopener">${e(name)}</a>` : e(name); };
+const pend = (name, fb) => !safeUrl(D.links[name]) && /待補/.test(fb||'');
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),3600); }
+function dlg(html, bind){ $('dlg').innerHTML=html; $('ov').classList.add('on'); bind && bind($('dlg')); const f=$('dlg').querySelector('input,select,textarea'); f && f.focus(); }
+function close(){ $('ov').classList.remove('on'); $('dlg').innerHTML=''; }
+$('ov').addEventListener('click', ev => { if(ev.target.id==='ov' || ev.target.dataset.x!==undefined) close(); });
+document.addEventListener('keydown', ev => { if(ev.key==='Escape') close(); });
+
+/* ---------- 呼叫後端 ---------- */
+function call(fn, ...args){
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn, args})})
+    .then(res => { if(!res.ok) throw new Error('連線失敗（'+res.status+'），請稍後再試'); return res.json(); })
+    .then(r => { if(r && r.error) throw new Error(r.error);
+      if(r && 'me' in r){ const L = r.lib; delete r.lib; D = Object.assign({people:[],tasks:[],mentors:[],names:{},links:{}}, r); if(L) setLib(L); }
+      return r; });
+}
+const api = (fn, ...args) => call(fn, TOKEN, ...args);
+async function run(btn, fn, okMsg){
+  const txt = btn && btn.textContent; if(btn){ btn.disabled=true; btn.textContent='處理中…'; }
+  try{ const r = await fn(); okMsg && toast(typeof okMsg==='function' ? okMsg(r) : okMsg); render(); return r; }
+  catch(err){ toast('沒有完成：'+(err && err.message || '請稍後再試')); if(/請先登入/.test(err && err.message)) { TOKEN=''; keep(''); render(); } }
+  finally{ if(btn && btn.isConnected){ btn.disabled=false; btn.textContent=txt; } }
+}
+
+/* ---------- 權限與資料 ---------- */
+const isMgr = () => D.mode==='manager';
+const isStaff = () => D.mode==='manager' || D.mode==='mentor';
+const P = no => D.people.find(p=>p.no===no);
+function canManage(no){ const p=P(no); if(!p) return false; return isMgr() || (D.mode==='mentor' && p.mentor===D.me.no); }
+const trainees = () => D.people.filter(p=>p.role);
+const managed = () => trainees().filter(p=>canManage(p.no));
+function tasksOf(list){ const nos={}; list.forEach(p=>nos[p.no]=1); return D.tasks.filter(t=>nos[t.no]); }
+const fscore = t => (t.auditStatus==='已確認'||t.auditStatus==='已覆蓋') && t.auditScore!=null ? t.auditScore : t.aiScore;
+const badge = s => `<span class="bd ${s===ST.check?'a':s===ST.confirm?'w':s===ST.redo?'b':(s===ST.pass||s===ST.grad)?'ok':''}">${e(s)}</span>`;
+function overdue(list){ const now=new Date(); return tasksOf(list).filter(t=>t.status===ST.wait||t.status===ST.redo).map(t=>{ const d=pday(t.assigned); return d?{t,days:Math.floor((now-d)/864e5)}:null; }).filter(x=>x&&x.days>=OVERDUE).sort((a,b)=>b.days-a.days); }
+
+/* ---------- 頂部 ---------- */
+function head(){
+  const who=$('who');
+  if(!V.ready){ who.textContent='載入中…'; return; }
+  if(!D.me){ who.textContent='尚未登入'; }
+  else {
+    const role={manager:'培訓負責人',mentor:'職場導師',trainee:'受訓新人',pending:'申請審核中',rejected:'申請未通過'}[D.mode];
+    who.innerHTML=`<b>${e(D.me.name)}</b>　${role}${D.me.role?'・'+e(rl(D.me.role)):''}<br><span style="opacity:.7">${D.mode==='manager'?'可管理全部新人':D.mode==='mentor'?'可管理自己帶領的新人':D.mode==='trainee'?'只會看到自己的任務':'核准後才能使用'}</span><br><button id="bOut" type="button">登出</button>`;
+  }
+  const v=trainees(), ts=tasksOf(v);
+  $('s1').textContent=v.filter(p=>p.status!=='已結業').length;
+  $('s2').textContent=ts.filter(t=>t.status===ST.check).length;
+  $('s3').textContent=ts.filter(t=>t.status===ST.confirm).length;
+  $('s4').textContent=overdue(v).length;
+  $('s5').textContent=v.filter(p=>p.status==='已結業').length;
+}
+
+/* ---------- 登入 ---------- */
+function onGoogle(resp){
+  run(null, async()=>{ const r=await call('googleLogin', resp.credential); TOKEN=r.token; keep(TOKEN); await api('boot', true); V.ready=true; }, '登入成功');
+}
+function mountGoogle(box){
+  if(!box || !D.googleClientId) return;
+  let n=0; const go=()=>{ const g=window.google&&google.accounts&&google.accounts.id; if(!g){ if(++n<40) setTimeout(go,250); else box.innerHTML='<p class="mut sm">Google 登入按鈕載入失敗，請重新整理，或改用工號＋PIN。</p>'; return; }
+    g.initialize({client_id:D.googleClientId, callback:onGoogle, ux_mode:'popup', auto_select:false, context:'signin'});
+    g.renderButton(box, {theme:'outline', size:'large', text:'signin_with', shape:'pill', locale:'zh-TW', width:280}); };
+  go();
+}
+function rLogin(el){
+  if(V.applying) return rApply(el);
+  const gmail=D.googleEmail, hasG=!!D.googleClientId;
+  el.innerHTML=`<div id="login" class="card">${gmail?`<h2>還沒加入工作台</h2><p>你用 <b>${e(gmail)}</b> 登入了，但還沒有加入。新進同仁請按「申請加入」，培訓負責人核准後就能使用。</p>
+    <div class="row" style="margin-top:14px"><button class="p" type="button" id="lApply">申請加入</button><button type="button" id="lOther">換別的帳號</button></div>`
+  :`<h2>登入培訓工作台</h2><p class="mut sm">同仁請用自己的 Google 帳號登入（公司信箱或個人 Gmail 都可以）。</p>
+    ${hasG?'<div id="gbtn" style="min-height:44px;margin:14px 0 6px"></div>':''}
+    <details${hasG?'':' open'} style="margin-top:12px"><summary class="mut sm" style="cursor:pointer">沒有 Google 帳號？用工號＋PIN 登入</summary>
+    <form id="fLogin"><label for="lNo">工號</label><input id="lNo" autocomplete="username" required>
+    <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required>
+    <div class="row" style="margin-top:16px"><button class="p" type="submit" id="lGo">登入</button></div></form></details>
+    <p class="mut sm" style="margin-top:16px">新進同仁：先登入 Google，再按「申請加入」。沒有 Google 帳號的人可以 <a href="#" id="lApply">直接申請</a>（要自己設 PIN）。</p>`}</div>`;
+  if(!gmail) mountGoogle($('gbtn'));
+  const f=$('fLogin'); if(f) f.onsubmit = ev => { ev.preventDefault(); const b=$('lGo');
+    run(b, async()=>{ const r=await call('login', $('lNo').value, $('lPin').value); TOKEN=r.token; keep(TOKEN); await api('boot', true); }, '登入成功'); };
+  $('lApply').onclick = ev => { ev.preventDefault(); V.applying=true; rBoard(); };
+  const o=$('lOther'); if(o) o.onclick = () => logoutAll();
+}
+function rApply(el){
+  if(V.applied){ el.innerHTML=`<div id="login" class="card"><h2>申請已送出</h2><p>培訓負責人核准後，就能用你的<b>工號</b>和剛剛設定的 <b>PIN</b> 登入。</p><button id="aBack">回到登入</button></div>`; $('aBack').onclick=()=>{ V.applying=false; V.applied=false; rBoard(); }; return; }
+  const br=D.branches||[], roles=D.roles||ROLES;
+  el.innerHTML=`<div id="login" class="card"><h2>申請加入</h2><p class="mut sm">填好後送出，培訓負責人會審核。PIN 是你之後登入用的密碼，請自己記好、不要告訴別人。</p>
+  <form id="fApply"><label for="aNm">姓名</label><input id="aNm" required autocomplete="name">
+  <label for="aNo">工號（不確定請問分校主任）</label><input id="aNo" required>
+  <label for="aBr">所屬分校</label><select id="aBr" required><option value="">請選擇</option>${br.map(b=>`<option>${e(b)}</option>`).join('')}</select>
+  <label for="aRole">應徵職務</label><select id="aRole"><option value="">不確定</option>${roles.map(r=>`<option value="${e(r)}">${e(rl(r))}</option>`).join('')}</select>
+  ${D.googleEmail?`<label>Google 帳號（核准後用它登入）</label><div class="box" style="margin:0">${e(D.googleEmail)}</div>`:`<label for="aEm">Email（選填，用來收通知）</label><input id="aEm" type="email" autocomplete="email">`}
+  <label for="aJd">到職日期</label><input id="aJd" type="date" value="${today()}">
+  <div class="grid2"><div><label for="aPin">${D.googleEmail?'PIN（選填，忘記帶手機時備用）':'設定 PIN（4–8 位數字）'}</label><input id="aPin" type="password" inputmode="numeric" autocomplete="new-password" ${D.googleEmail?'':'required'}></div>
+  <div><label for="aPin2">再輸入一次</label><input id="aPin2" type="password" inputmode="numeric" autocomplete="new-password" ${D.googleEmail?'':'required'}></div></div>
+  <label for="aNote">想讓負責人知道的事（選填）</label><input id="aNote">
+  <div class="row" style="margin-top:16px"><button class="p" type="submit" id="aGo">送出申請</button><button type="button" id="aCancel">取消</button></div></form></div>`;
+  $('aCancel').onclick=()=>{ V.applying=false; rBoard(); };
+  $('fApply').onsubmit = ev => { ev.preventDefault(); const g=id=>$(id).value.trim();
+    if((g('aPin')||!D.googleEmail) && !/^\d{4,8}$/.test(g('aPin'))) return toast('PIN 需為 4–8 位數字');
+    if(g('aPin')!==g('aPin2')) return toast('兩次輸入的 PIN 不一樣');
+    if(!g('aBr')) return toast('請選擇所屬分校');
+    const em=$('aEm')?g('aEm'):'';
+    run($('aGo'), async()=>{ await call('apply', {name:g('aNm'), no:g('aNo'), branch:g('aBr'), role:g('aRole'), email:em, joinDate:g('aJd'), pin:g('aPin'), note:g('aNote')}, TOKEN); if(D.googleEmail){ V.applying=false; await api('boot'); } else V.applied=true; }, '申請已送出'); };
+}
+
+/* ---------- 訓練看板 ---------- */
+function card(t){
+  const p=P(t.no)||{}, s=t.status, can=canManage(t.no), self=D.me && t.no===D.me.no;
+  let a='';
+  if(can && s===ST.check) a+=`<button class="s a" data-ai="${e(t.code)}" ${D.aiReady?'':'disabled title="尚未設定 API 金鑰"'}>AI 檢查</button><button class="s" data-man="${e(t.code)}">手動評分</button>`;
+  if(can && s===ST.confirm){ const last=t.stage>=lib(t.role).length; a+=`<button class="s p" data-ok="${e(t.code)}">${last?'准予結業':'通過，派發第 '+(t.stage+1)+' 階段'}</button><button class="s" data-rj="${e(t.code)}">打回重做</button>`; }
+  if(self && (s===ST.wait||s===ST.redo||s===ST.check)) a+=`<button class="s ${s===ST.check?'':'a'}" data-sub="${e(t.code)}">${s===ST.check?'修改提交':'提交成果'}</button>`;
+  return `<div class="tk"><div class="row" style="justify-content:space-between"><span class="t">${e(nm(t.no))}</span>${badge(s)}</div>
+  <div class="mut sm">${e(t.code)}・${e(rl(t.role))}・階段 ${t.stage}｜${e(t.title)}</div>
+  <div style="margin-top:4px">${e(t.topic)}</div>
+  <div class="mut sm">派發 ${e(t.assigned)}${t.subAt?'・提交 '+fmt(t.subAt):''}</div>
+  ${t.note&&s===ST.redo?`<div class="box">負責人備註：${e(t.note)}</div>`:''}
+  ${t.auditStatus==='打回重評'&&s===ST.check?`<div class="box">稽核打回重評：${e(t.auditOpinion)}</div>`:''}
+  <details><summary>訓練內容</summary><div class="box">${e(t.content)}${t.goal?'\n\n學習目標：'+e(t.goal):''}</div></details>
+  ${t.subText?`<details${s===ST.check&&can?' open':''}><summary>提交成果</summary><div class="box">${e(t.subText)}</div></details>`:''}
+  ${t.aiScore!=null?`<details${s===ST.confirm?' open':''}><summary>${e(t.aiBy&&t.aiBy.indexOf('手動')===0?'手動評分':'AI 檢查')}：${e(t.aiConclusion)}・${t.aiScore} 分</summary><div class="box">${e(t.aiComment)}</div></details>`:''}
+  ${a?`<div class="act">${a}</div>`:''}</div>`;
+}
+function rBoard(){
+  const el=$('board');
+  if(!V.ready){ el.innerHTML='<p class="mut">載入中…</p>'; return; }
+  if(!D.me){ rLogin(el); return; }
+  if(D.mode==='pending'||D.mode==='rejected'){ el.innerHTML=`<div id="login" class="card"><h2>${D.mode==='pending'?'申請審核中':'申請未通過'}</h2><p class="mut">${D.mode==='pending'?'培訓負責人核准後，重新整理這個頁面就能開始使用（會收到負責人通知）。':'請洽培訓負責人了解原因。'}</p></div>`; return; }
+  let h='';
+  const mine=D.me.role?P(D.me.no):null;
+  if(mine){
+    const open=tasksOf([mine]).filter(t=>[ST.wait,ST.redo,ST.check,ST.confirm].includes(t.status));
+    h+=`<div class="head"><div><h2>我的培訓任務</h2><div class="mut sm">${e(rl(mine.role))}・${mine.status==='已結業'?'已結業':'目前階段 '+e(mine.stage)}${mine.mentor?'・帶教導師 '+e(nm(mine.mentor)):''}</div></div><div class="mut sm">晚上 22:30 前提交，隔天早上會收到檢查結果</div></div>
+    <div class="grid2" style="margin-bottom:28px">${open.map(card).join('')||'<div class="empty">目前沒有待辦任務。</div>'}</div>`;
+  } else if(D.mode==='trainee'){
+    h+='<div class="card"><h2>還沒有你的培訓角色</h2><p class="mut">請培訓負責人在人員名單幫你設定培訓角色。</p></div>';
+  }
+  if(isMgr() && (D.applicants||[]).length){
+    h+=`<div class="head"><div><h2>待審核申請 <span style="color:var(--acc)">${D.applicants.length}</span></h2><div class="mut sm">核准時指定身份、培訓角色與導師</div></div></div>
+    <div class="card scroll" style="margin-bottom:28px"><table class="stack"><thead><tr><th>姓名</th><th>工號</th><th>分校</th><th>申請內容</th><th>申請時間</th><th></th></tr></thead><tbody>
+    ${D.applicants.map(p=>`<tr><td>${e(p.name)}${p.email?`<div class="mut sm">${e(p.email)}</div>`:''}</td><td>${e(p.no)}</td><td>${e(p.branch)}</td><td class="sm">${e(p.note)}</td><td class="sm">${fmt(p.createdAt)}</td><td><div class="row"><button class="s p" data-apv="${e(p.no)}">核准</button><button class="s" data-rej="${e(p.no)}">拒絕</button></div></td></tr>`).join('')}
+    </tbody></table></div>`;
+  }
+  if(isStaff()){
+    const ts=tasksOf(managed()), nCheck=ts.filter(t=>t.status===ST.check).length;
+    h+=`<div class="head"><div><h2>${isMgr()?'全部新人':'我帶的新人'}</h2><div class="mut sm">流程：新人提交 → AI 檢查（每晚 00:30 自動跑）→ 確認派發下一階段</div></div><div class="row">
+      ${isMgr()?'<button class="p" id="bAdd">新增人員</button>':''}<button id="bAsg">派發任務</button>
+      <button class="a" id="bBatch" ${nCheck&&D.aiReady?'':'disabled'}>一鍵 AI 檢查（${nCheck}）</button></div></div>
+    ${D.aiReady?'':'<div class="card sm" style="margin-bottom:14px;border-color:var(--acc)">尚未設定 Claude API 金鑰，AI 檢查暫時無法使用，可先用「手動評分」。負責人請在試算表上方選單「培訓工作台 → ② 設定 Claude API 金鑰」。</div>'}
+    <div class="cols">${[[ST.check,'hot'],[ST.confirm,''],[ST.wait,''],[ST.redo,'']].map(([st,c])=>{ const l=ts.filter(t=>t.status===st); return `<div class="col ${c}"><h3><span>${st}</span><span>${l.length}</span></h3>${l.map(card).join('')||'<div class="empty">沒有</div>'}</div>`; }).join('')}</div>
+    <h2 style="margin:30px 0 12px">${isMgr()?'人員名單':'新人名單'}</h2>
+    <div class="card scroll"><table class="stack"><thead><tr><th>姓名</th><th>工號／分校</th><th>身份／角色</th><th>帶教導師</th><th>進度</th><th>狀態</th><th></th></tr></thead><tbody>
+    ${(isMgr()?D.people:managed()).slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(p=>{ const n=p.role?lib(p.role).length:0, done=p.status==='已結業'?n:Math.max(0,(p.stage||1)-1);
+      return `<tr><td>${e(p.name)}${p.email?`<div class="mut sm">${e(p.email)}</div>`:''}</td><td>${e(p.no)}${p.branch?`<div class="mut sm">${e(p.branch)}</div>`:''}</td><td>${e(p.ident)}${p.role?'・'+e(rl(p.role)):''}</td><td>${p.mentor?e(nm(p.mentor)):(p.role?'<span class="mut">未指派</span>':'')}</td>
+      <td style="min-width:120px">${p.role?`<div class="bar"><i style="width:${done/n*100}%"></i></div><span class="sm mut">${done}/${n} 階段</span>`:''}</td><td>${e(p.status)}${isMgr()&&!p.hasPin?'<div class="sm" style="color:var(--warn)">未設 PIN</div>':''}</td>
+      <td><div class="row">${isMgr()?`<button class="s" data-edt="${e(p.no)}">編輯</button>${p.role?`<button class="s" data-men="${e(p.no)}">指派導師</button>`:''}`:''}${p.role?`<button class="s" data-jr="${e(p.no)}">看旅程</button>`:''}</div></td></tr>`; }).join('')||'<tr><td colspan="7" class="mut">尚無人員，按「新增人員」開始。</td></tr>'}
+    </tbody></table></div>`;
+  }
+  el.innerHTML=h;
+}
+
+/* ---------- 對話框 ---------- */
+function opts(list, sel){ return list.map(([v,l])=>`<option value="${e(v)}"${String(v)===String(sel)?' selected':''}>${e(l)}</option>`).join(''); }
+function dPerson(no){
+  const ex=no?P(no):null;
+  const mentorOpts=[['','（未指派）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no, m.name+'（'+m.no+'）'])];
+  dlg(`<h2>${ex?'編輯：'+e(ex.name):'新增人員'}</h2>
+  <div class="grid2"><div><label for="fNo">工號（登入用，建立後不能改）</label><input id="fNo" value="${e(ex?.no||'')}" ${ex?'disabled':''}></div><div><label for="fNm">姓名</label><input id="fNm" value="${e(ex?.name||'')}"></div></div>
+  <label for="fEm">公司 Google Email（選填，有填就能用 Google 帳號直接登入、收提醒信）</label><input id="fEm" type="email" value="${e(ex?.email||'')}">
+  <div class="grid2"><div><label for="fId">身份</label><select id="fId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']], ex?.ident||'新人')}</select></div>
+  <div><label for="fRole">培訓角色（不受訓留空）</label><select id="fRole">${opts([['','（不受訓）'],...ROLES.map(r=>[r,rl(r)])], ex?ex.role:'師資')}</select></div></div>
+  <label for="fBr">分校</label><select id="fBr">${opts([['',''],...(D.branches||[]).map(b=>[b,b])], ex?.branch||'')}</select>
+  <div class="grid2"><div><label for="fMen">帶教導師</label><select id="fMen">${opts(mentorOpts, ex?.mentor||'')}</select></div><div><label for="fJd">入職日期</label><input id="fJd" type="date" value="${e(ex?.joinDate||today())}"></div></div>
+  <div class="grid2"><div><label for="fPin">${ex&&ex.hasPin?'重設 PIN（留空不變）':'PIN（4–8 位數字）'}</label><input id="fPin" inputmode="numeric" autocomplete="off"></div><div><label for="fNote">備註</label><input id="fNote" value="${e(ex?.note||'')}"></div></div>
+  ${ex?'':'<label class="row" style="color:var(--ink)"><input type="checkbox" id="fFirst" checked style="width:20px;min-height:20px"> 有培訓角色的話，立即派發第 1 階段</label>'}
+  <div class="foot"><button data-x>取消</button><button class="p" id="fGo">${ex?'儲存':'新增'}</button></div>`, d=>{
+    d.querySelector('#fGo').onclick = ev => { const g=id=>d.querySelector(id);
+      const o={no:g('#fNo').value.trim(), origNo:ex?.no, name:g('#fNm').value.trim(), email:g('#fEm').value.trim(), ident:g('#fId').value, role:g('#fRole').value, mentor:g('#fMen').value, joinDate:g('#fJd').value, pin:g('#fPin').value.trim(), note:g('#fNote').value.trim(), branch:g('#fBr').value, first:!ex && g('#fFirst').checked};
+      if(!o.no||!o.name) return toast('工號與姓名必填');
+      if(o.pin && !/^\d{4,8}$/.test(o.pin)) return toast('PIN 需為 4–8 位數字');
+      run(ev.target, async()=>{ await api('savePerson', o, !ex); close(); }, ex?'已儲存':'已新增'+(o.pin?'，請把工號與 PIN 告訴對方':''));
+    };
+  });
+}
+function dReview(no, ok){
+  const p=(D.applicants||[]).find(x=>x.no===no); if(!p) return;
+  const want=(/申請職務：([^｜]+)/.exec(p.note||'')||[])[1]; const guess=ROLES.includes(want)?want:'師資';
+  if(!ok) return dlg(`<h2>拒絕申請</h2><p class="mut">${e(p.name)}（${e(p.no)}・${e(p.branch)}）</p><label for="rR">原因（選填，只有負責人看得到）</label><input id="rR"><div class="foot"><button data-x>取消</button><button class="a" id="fGo">拒絕</button></div>`, d=>{
+    d.querySelector('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('review', no, false, {reason:d.querySelector('#rR').value.trim()}); close(); }, '已拒絕'); });
+  dlg(`<h2>核准：${e(p.name)}</h2><p class="mut sm">${e(p.no)}・${e(p.branch)}・${e(p.note)}</p>
+  <div class="grid2"><div><label for="vId">身份</label><select id="vId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']],'新人')}</select></div>
+  <div><label for="vRole">培訓角色</label><select id="vRole">${opts([['','（不受訓）'],...ROLES.map(r=>[r,rl(r)])], guess)}</select></div></div>
+  <div class="grid2"><div><label for="vMen">帶教導師</label><select id="vMen">${opts([['','（之後再指派）'],...D.mentors.map(m=>[m.no,m.name+'（'+m.no+'）'])],'')}</select></div><div><label for="vJd">到職日期</label><input id="vJd" type="date" value="${e(p.joinDate||today())}"></div></div>
+  <label class="row" style="color:var(--ink)"><input type="checkbox" id="vFirst" checked style="width:20px;min-height:20px"> 立即派發第 1 階段</label>
+  <div class="foot"><button data-x>取消</button><button class="p" id="fGo">核准</button></div>`, d=>{
+    const g=id=>d.querySelector(id);
+    g('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('review', no, true, {ident:g('#vId').value, role:g('#vRole').value, mentor:g('#vMen').value, joinDate:g('#vJd').value, first:g('#vFirst').checked}); close(); }, '已核准 '+p.name);
+  });
+}
+function dMentor(no){
+  dlg(`<h2>指派帶教導師</h2><p class="mut">新人：${e(nm(no))}</p><label for="fMen">導師</label><select id="fMen">${opts([['','（清除導師）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no,m.name+'（'+m.no+'）'])], P(no)?.mentor||'')}</select>
+  <p class="sm mut">名單只列出身份為「導師」或「負責人」的人。</p><div class="foot"><button data-x>取消</button><button class="p" id="fGo">儲存</button></div>`, d=>{
+    d.querySelector('#fGo').onclick = ev => run(ev.target, async()=>{ await api('setMentor', no, d.querySelector('#fMen').value); close(); }, '已更新導師');
+  });
+}
+function dAssign(pre){
+  const list=managed().filter(p=>p.status!=='已結業'); if(!list.length) return toast('沒有可派發的新人');
+  let no=pre||list[0].no;
+  dlg(`<h2>派發訓練任務</h2>
+  <label for="fWho">新人</label><select id="fWho">${opts(list.map(p=>[p.no, p.name+'（'+rl(p.role)+'）']), no)}</select>
+  <label for="fSt">階段</label><select id="fSt"></select>
+  <label for="fTp">訓練主題</label><input id="fTp"><label for="fCt">訓練內容</label><textarea id="fCt"></textarea><label for="fGl">學習目標</label><input id="fGl">
+  <label for="fAd">派發日期</label><input id="fAd" type="date" value="${today()}">
+  <div class="foot"><button data-x>取消</button><button class="p" id="fGo">派發</button></div>`, d=>{
+    const g=id=>d.querySelector(id);
+    const fill=()=>{ const m=lib(P(no).role).find(s=>s.no===+g('#fSt').value)||lib(P(no).role)[0]; g('#fTp').value=m.title; g('#fCt').value=m.content; g('#fGl').value=m.goal||''; };
+    const stages=()=>{ const p=P(no); g('#fSt').innerHTML=opts(lib(p.role).map(s=>[s.no,'階段 '+s.no+'｜'+s.title]), p.stage||1); fill(); };
+    g('#fWho').onchange=ev=>{ no=ev.target.value; stages(); }; g('#fSt').onchange=fill; stages();
+    g('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('assign', {no, stage:+g('#fSt').value, topic:g('#fTp').value.trim(), content:g('#fCt').value.trim(), goal:g('#fGl').value.trim(), assigned:g('#fAd').value||today()}); close(); }, '已派發給 '+nm(no));
+  });
+}
+function dSubmit(code){
+  const t=D.tasks.find(x=>x.code===code), key='dd-draft-'+code; let draft=''; try{ draft=localStorage.getItem(key)||''; }catch(_){}
+  dlg(`<h2>提交成果</h2><p class="mut sm">階段 ${t.stage}｜${e(t.topic)}</p><div class="box">${e(t.content)}${t.goal?'\n\n學習目標：'+e(t.goal):''}</div>
+  <label for="fTx">我的成果（至少 10 個字；寫出做法、案例、反思與改進）</label><textarea id="fTx" style="min-height:220px"></textarea>
+  <div class="foot"><button data-x>取消</button><button class="a" id="fGo">送出</button></div>`, d=>{
+    const ta=d.querySelector('#fTx'); ta.value=draft||t.subText||'';
+    ta.oninput=()=>{ try{ localStorage.setItem(key, ta.value); }catch(_){} };
+    d.querySelector('#fGo').onclick=ev=>{ const v=ta.value.trim(); if(v.length<10) return toast('成果太短，請至少寫 10 個字');
+      run(ev.target, async()=>{ await api('submit', code, v); try{ localStorage.removeItem(key); }catch(_){} close(); }, '已送出，等待檢查'); };
+  });
+}
+function dManual(code){
+  dlg(`<h2>手動評分</h2><label for="fSc">分數（0–100）</label><input id="fSc" type="number" min="0" max="100" inputmode="numeric"><label for="fCm">點評</label><textarea id="fCm"></textarea>
+  <div class="foot"><button data-x>取消</button><button class="p" id="fGo">儲存</button></div>`, d=>{
+    d.querySelector('#fGo').onclick=ev=>{ const v=d.querySelector('#fSc').value, sc=Math.round(+v); if(v===''||!(sc>=0&&sc<=100)) return toast('分數需為 0–100');
+      run(ev.target, async()=>{ await api('manualScore', code, sc, d.querySelector('#fCm').value.trim()); close(); }, '已評分'); };
+  });
+}
+function dDecide(code, ok){
+  const t=D.tasks.find(x=>x.code===code), L=lib(t.role), last=t.stage>=L.length, nx=L.find(s=>s.no===t.stage+1);
+  dlg(`<h2>${ok?(last?'准予結業':'通過並派發下一階段'):'打回重做'}</h2><p class="mut">${e(nm(t.no))}・階段 ${t.stage}｜${e(t.title)}・${t.aiScore} 分</p>
+  ${ok&&!last?`<div class="box">下一階段：階段 ${nx.no}｜${e(nx.title)}\n${e(nx.content)}</div>`:''}
+  <label for="fNt">${ok?'備註（選填）':'給新人的修改方向'}</label><textarea id="fNt"></textarea>
+  <div class="foot"><button data-x>取消</button><button class="${ok?'p':'a'}" id="fGo">確認</button></div>`, d=>{
+    d.querySelector('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('decide', code, ok, d.querySelector('#fNt').value.trim()); close(); }, ok?(last?'已准予結業':'已派發下一階段'):'已打回重做');
+  });
+}
+function dAudit(code){
+  const t=D.tasks.find(x=>x.code===code);
+  dlg(`<h2>稽核複核</h2><p class="mut sm">${e(nm(t.no))}・階段 ${t.stage}｜${e(t.title)}・評分 ${t.aiScore}</p>
+  <details><summary>提交成果與點評</summary><div class="box">${e(t.subText)}\n\n${e(t.aiComment)}</div></details>
+  <label for="aD">決定</label><select id="aD"><option value="confirm">確認分數</option><option value="override">覆蓋分數</option>${t.status===ST.confirm?'<option value="reopen">打回重新檢查</option>':''}</select>
+  <div id="aSw" hidden><label for="aS">新分數（0–100）</label><input id="aS" type="number" min="0" max="100" value="${t.aiScore}"></div>
+  <label for="aO">稽核意見</label><textarea id="aO"></textarea>
+  <div class="foot"><button data-x>取消</button><button class="p" id="fGo">送出</button></div>`, d=>{
+    d.querySelector('#aD').onchange=ev=>d.querySelector('#aSw').hidden=ev.target.value!=='override';
+    d.querySelector('#fGo').onclick=ev=>{ const dec=d.querySelector('#aD').value;
+      run(ev.target, async()=>{ await api('audit', code, dec, +d.querySelector('#aS').value, d.querySelector('#aO').value.trim()); close(); }, dec==='reopen'?'已打回，回到待檢查':'已完成稽核'); };
+  });
+}
+
+/* ---------- 成長旅程 ---------- */
+function rJourney(){
+  const el=$('journey'), v=trainees();
+  if(!V.jSel) V.jSel = D.me&&D.me.role ? D.me.no : (v[0]?.no || 'role:'+ROLES[1]);
+  const isR=V.jSel.startsWith('role:'), p=isR?null:P(V.jSel), role=isR?V.jSel.slice(5):(p?.role||'師資'), L=lib(role);
+  const cur=p?(p.status==='已結業'?L.length+1:(p.stage||1)):0;
+  if(!V.jStage||V.jStage>L.length) V.jStage=Math.min(Math.max(cur,1),L.length);
+  const st=L.find(s=>s.no===V.jStage), tks=p?D.tasks.filter(t=>t.no===p.no&&t.stage===st.no):[];
+  el.innerHTML=`<div class="head"><div><h2>${e(rl(role))}的 8 階段</h2><div class="mut sm">${e((RM[role]||{}).intro||'')}</div></div>
+  <div style="width:min(340px,100%)"><label class="sm mut" for="jSel">檢視</label><select id="jSel">${v.length?'<optgroup label="新人">'+opts(v.map(x=>[x.no, x.name+'（'+rl(x.role)+'）']), V.jSel)+'</optgroup>':''}<optgroup label="只看角色內容">${opts(ROLES.map(r=>['role:'+r, rl(r)]), V.jSel)}</optgroup></select></div></div>
+  <div class="steps">${L.map(s=>`<button data-st="${s.no}" class="${s.no<cur?'done':s.no===cur?'cur':''} ${s.no===V.jStage?'sel':''}"><b>${s.no}</b>${e(s.title)}</button>`).join('')}</div>
+  <div class="grid2"><div class="card"><h3 style="margin-bottom:10px">階段 ${st.no}｜${e(st.title)}</h3>
+  <dl><dt>內容</dt><dd>${e(st.content)}</dd><dt>目標</dt><dd>${e(st.goal)}</dd><dt>驗收</dt><dd>${e(st.acceptance||'—')}</dd>${st.cert?`<dt>認證</dt><dd><span class="bd a">${e(st.cert)}</span>　最終評分達 ${TH} 分取得</dd>`:''}</dl></div>
+  <div class="card"><h3>參考素材</h3><ul class="l">${(st.resources||[]).map(r=>`<li>${link(r.name,r.link)}　<span class="mut sm">${e(r.source)}${r.desc?'・'+e(r.desc):''}</span>${pend(r.name,r.link)?' <span class="bd w">連結待補</span>':''}</li>`).join('')}</ul>
+  ${p?`<h3 style="margin-top:18px">這個階段的紀錄</h3>${tks.length?`<div class="tl">${tks.map(t=>{ const sc=fscore(t); return `<div class="${t.status===ST.pass||t.status===ST.grad?'ok':'w'}">${e(t.assigned)}　${badge(t.status)}${sc!=null?'　'+sc+' 分':''}</div>`; }).join('')}</div>`:'<p class="mut sm">尚未派發。</p>'}`:''}</div></div>`;
+}
+
+/* ---------- 認證與連結 ---------- */
+function linkItems(){
+  const m=new Map(); SYS.forEach(x=>m.set(x.name,x.link)); (HUB.dashboardLinks||[]).forEach(x=>m.set(x.name,x.link));
+  ROLES.forEach(r=>lib(r).forEach(s=>(s.resources||[]).forEach(x=>{ if(/待補/.test(x.link||'')) m.set(x.name,x.link); })));
+  return [...m].map(([name,l])=>({name,l}));
+}
+function rCerts(){
+  const el=$('certs'), li=linkItems(), miss=li.filter(x=>pend(x.name,x.l)).length;
+  el.innerHTML=`<div class="head"><div><h2>津貼與認證</h2><div class="mut sm">${e(CERTS.note)}</div></div></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>認證</th><th>角色</th><th>綁定階段</th><th>取得條件</th></tr></thead><tbody>
+  ${CERTS.bound.map(c=>`<tr><td><b>${e(c.name)}</b></td><td>${e(rl(c.role))}</td><td>第 ${c.stage} 階段</td><td>通過該階段且最終評分 ≥ ${TH}</td></tr>`).join('')}
+  ${CERTS.advanced.map(c=>`<tr><td><b>${e(c.name)}</b></td><td>${e(c.role)}</td><td>不綁 8 階段</td><td>${e(c.desc)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="head" style="margin-top:30px"><div><h2>MANUS 個人介紹網頁規範</h2><div class="mut sm">${e(MANUS.note)}</div></div>
+  <div style="width:min(240px,100%)"><select id="mRole" aria-label="角色">${opts(ROLES.map(r=>[r,rl(r)]), V.manusRole)}</select></div></div>
+  <div class="card"><ol class="l">${(MANUS[V.manusRole]||[]).map(x=>{ const [a,...b]=x.split('：'); return `<li><b>${e(a)}</b>${b.length?'：'+e(b.join('：')):''}</li>`; }).join('')}</ol></div>
+  <div class="head" style="margin-top:30px"><div><h2>系統與素材連結</h2><div class="mut sm">${miss?`還有 <b style="color:var(--acc)">${miss}</b> 個連結待補。${isMgr()?'貼上 https:\/\/ 網址後按儲存（也可以直接改試算表的「連結」分頁）。':'請培訓負責人補上。'}`:'全部連結都已補齊。'}</div></div>${isMgr()?'<button class="p" id="lkSave">儲存連結</button>':''}</div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>名稱</th><th>${isMgr()?'網址':'狀態'}</th></tr></thead><tbody>
+  ${li.map((x,i)=>`<tr><td>${link(x.name,x.l)}</td><td>${isMgr()?`<input data-lk="${i}" type="url" placeholder="https:\/\/" value="${e(D.links[x.name]||safeUrl(x.l))}" aria-label="${e(x.name)} 網址">`:pend(x.name,x.l)?'<span class="bd w">待補</span>':'<span class="bd ok">可用</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  el._li=li;
+}
+
+/* ---------- 稽核 ---------- */
+function rAudit(){
+  const el=$('audit');
+  if(!isStaff()){ el.innerHTML='<div class="card"><h2>稽核複核</h2><p class="mut">僅培訓負責人與職場導師可以使用。</p></div>'; return; }
+  const ls=tasksOf(managed()).filter(t=>t.aiScore!=null && [ST.confirm,ST.pass,ST.grad].includes(t.status)).sort((a,b)=>(!!(a.auditStatus&&a.auditStatus!=='打回重評'))-(!!(b.auditStatus&&b.auditStatus!=='打回重評'))||(b.createdAt||0)-(a.createdAt||0));
+  const done=t=>t.auditStatus==='已確認'||t.auditStatus==='已覆蓋';
+  el.innerHTML=`<div class="head"><div><h2>稽核複核</h2><div class="mut sm">對 AI 評分再確認：確認分數、覆蓋分數，或打回重新檢查。最終評分以稽核後分數為準。</div></div><div><span class="big">${ls.filter(t=>!done(t)).length}</span> <span class="mut">件未稽核</span></div></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>新人</th><th>階段</th><th>評分</th><th>稽核</th><th>最終</th><th></th></tr></thead><tbody>
+  ${ls.map(t=>`<tr><td>${e(nm(t.no))}<div class="mut sm">${e(t.code)}</div></td><td>階段 ${t.stage}｜${e(t.title)}<div>${badge(t.status)}</div></td><td>${t.aiScore}<div class="mut sm">${e(t.aiBy)}</div></td>
+  <td>${done(t)?`<span class="bd ${t.auditStatus==='已覆蓋'?'w':'ok'}">${e(t.auditStatus)}</span><div class="mut sm">${e(t.auditBy)}・${fmt(t.auditAt)}</div>${t.auditOpinion?`<div class="sm">${e(t.auditOpinion)}</div>`:''}`:'<span class="bd">未稽核</span>'}</td>
+  <td><b>${fscore(t)}</b></td><td><button class="s" data-au="${e(t.code)}">稽核</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">目前沒有已評分的任務。</td></tr>'}
+  </tbody></table></div>`;
+}
+
+/* ---------- 評分 ---------- */
+function rScores(){
+  const el=$('scores'), v=trainees();
+  if(!v.length){ el.innerHTML='<div class="card"><h2>評分看板</h2><p class="mut">'+(D.me?'還沒有可以統計的資料。':'登入後才會看到評分。')+'</p></div>'; return; }
+  const rows=v.map(p=>{ const ks=D.tasks.filter(t=>t.no===p.no&&t.status!==ST.redo&&fscore(t)!=null), sc=ks.map(fscore), avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):0;
+    const done=ks.filter(t=>t.status===ST.pass||t.status===ST.grad), certs=[...new Set(done.map(t=>{ const m=lib(p.role).find(s=>s.no===t.stage); return m?.cert&&fscore(t)>=TH?m.cert:null; }).filter(Boolean))];
+    return {p,avg,n:sc.length,done:done.length,certs,ok:sc.length&&avg>=TH}; }).sort((a,b)=>b.avg-a.avg);
+  const byRole=ROLES.map(r=>{ const l=rows.filter(x=>x.p.role===r&&x.n); return [r, l.length?Math.round(l.reduce((a,b)=>a+b.avg,0)/l.length):0, l.length]; }).filter(x=>x[2]);
+  el.innerHTML=`<div class="head"><div><h2>評分看板</h2><div class="mut sm">最終評分優先採用稽核後分數；平均達 ${TH} 分視為達到認證門檻。打回重做的紀錄不計。</div></div></div>
+  <div class="grid2" style="margin-bottom:16px"><div class="card"><h3>各角色平均</h3>${byRole.map(([r,a,n])=>`<div class="hrow"><span>${e(rl(r))}<span class="mut sm">・${n} 人</span></span><div class="bar"><i style="width:${a}%"></i></div><b>${a}</b></div>`).join('')||'<p class="mut sm">尚無評分。</p>'}</div>
+  <div class="card"><h3>達到門檻</h3><div class="row" style="margin-top:8px;align-items:baseline"><span class="big">${rows.filter(x=>x.ok).length}</span><span class="mut">／${rows.filter(x=>x.n).length} 位已有評分的新人</span></div></div></div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>排名</th><th>新人</th><th>平均</th><th>評分次數</th><th>完成階段</th><th>已取得認證</th><th>門檻</th></tr></thead><tbody>
+  ${rows.map((x,i)=>`<tr><td>${x.n?i+1:'—'}</td><td>${e(x.p.name)}<div class="mut sm">${e(rl(x.p.role))}</div></td><td style="min-width:110px"><b>${x.n?x.avg:'—'}</b>${x.n?`<div class="bar"><i style="width:${x.avg}%;background:${x.avg>=TH?'var(--ok)':'var(--acc)'}"></i></div>`:''}</td><td>${x.n}</td><td>${x.done}</td><td>${x.certs.map(c=>`<span class="bd a">${e(c)}</span>`).join(' ')||'<span class="mut">—</span>'}</td><td>${x.n?(x.ok?'<span class="bd ok">達標</span>':'<span class="bd">未達</span>'):''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- 長期追蹤 ---------- */
+function rTracking(){
+  const el=$('tracking'), v=trainees();
+  if(!v.length){ el.innerHTML='<div class="card"><h2>長期追蹤</h2><p class="mut">'+(D.me?'還沒有可以追蹤的資料。':'登入後才會看到追蹤資料。')+'</p></div>'; return; }
+  const since=Date.now()-V.period*864e5, od=overdue(v), all=tasksOf(v), rec=all.filter(t=>(t.createdAt||0)>=since);
+  const cnt={}; all.forEach(t=>cnt[t.status]=(cnt[t.status]||0)+1); const mx=Math.max(1,...Object.values(cnt));
+  el.innerHTML=`<div class="head"><div><h2>長期追蹤</h2><div class="mut sm">派發後 ${OVERDUE} 天仍未提交即列為逾期；每天 08:00 會寄提醒信給負責人與導師。</div></div>
+  <div style="width:min(200px,100%)"><select id="tPer" aria-label="統計週期">${opts([[7,'近 7 天'],[30,'近 30 天'],[90,'近 90 天'],[365,'近一年']], V.period)}</select></div></div>
+  <div class="grid3" style="margin-bottom:16px"><div class="card"><div class="mut sm">期間內派發任務</div><div class="big">${rec.length}</div></div>
+  <div class="card"><div class="mut sm">期間內完成階段</div><div class="big">${all.filter(t=>(t.doneAt||0)>=since).length}</div></div>
+  <div class="card"><div class="mut sm">逾期未提交</div><div class="big" style="color:${od.length?'var(--acc)':'inherit'}">${od.length}</div></div></div>
+  <div class="grid2" style="margin-bottom:16px"><div class="card"><h3>逾期預警</h3>${od.length?`<table class="stack"><thead><tr><th>新人</th><th>階段</th><th>派發</th><th>天數</th></tr></thead><tbody>${od.map(x=>`<tr><td>${e(nm(x.t.no))}</td><td>階段 ${x.t.stage}｜${e(x.t.title)}</td><td>${e(x.t.assigned)}</td><td><b style="color:var(--acc)">${x.days}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mut sm">沒有逾期任務。</p>'}</div>
+  <div class="card"><h3>任務狀態分布</h3>${Object.values(ST).filter(s=>cnt[s]).map(s=>`<div class="hrow"><span>${e(s)}</span><div class="bar"><i style="width:${cnt[s]/mx*100}%"></i></div><b>${cnt[s]}</b></div>`).join('')||'<p class="mut sm">尚無任務。</p>'}</div></div>
+  <h3 style="margin:10px 0">個人時間線與結業畫像</h3><div class="grid3">${v.map(p=>{ const ks=D.tasks.filter(t=>t.no===p.no).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)), sc=ks.map(fscore).filter(x=>x!=null), avg=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null;
+    return `<div class="card"><div class="row" style="justify-content:space-between"><b>${e(p.name)}</b><span class="bd ${p.status==='已結業'?'ok':''}">${e(p.status==='已結業'?'已結業':'階段 '+(p.stage||1))}</span></div><div class="mut sm">${e(rl(p.role))}・平均 ${avg??'—'}・${ks.filter(t=>t.status===ST.pass||t.status===ST.grad).length}/${lib(p.role).length} 階段</div>
+    <div class="tl">${ks.slice(-6).map(t=>{ const f=fscore(t); return `<div class="${t.status===ST.pass||t.status===ST.grad?'ok':(t.status===ST.check||t.status===ST.confirm)?'w':''}">${e(t.assigned)}・階段 ${t.stage}・${e(t.status)}${f!=null?'・'+f:''}${t.auditStatus?'・'+e(t.auditStatus):''}</div>`; }).join('')||'<div>尚無任務</div>'}</div></div>`; }).join('')}</div>`;
+}
+
+/* ---------- 資源中心 ---------- */
+function rResources(){
+  const H=HUB, el=$('resources');
+  el.innerHTML=`<div class="head"><div><h2>${e(H.meta.title)}</h2><div class="mut sm">${e(H.meta.subtitle)}</div></div></div>
+  <div class="grid3" style="margin-bottom:24px">${H.dashboard.map(d=>`<div class="card"><div class="big">${e(d.value)}</div><b>${e(d.label)}</b><div class="mut sm">${e(d.desc)}</div></div>`).join('')}</div>
+  <h3 style="margin-bottom:10px">對外網站與平台</h3>
+  <div class="card scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>編號</th><th>網站</th><th>對象</th><th>說明</th><th>報名</th><th>狀態</th><th>適用角色</th></tr></thead><tbody>
+  ${H.sites.map(s=>`<tr><td>${e(s.no)}</td><td>${safeUrl(s.url)?`<a href="${e(s.url)}" target="_blank" rel="noopener">${e(s.name)}</a>`:e(s.name)}<div class="mut sm">${e(s.url)}</div></td><td>${e(s.audience)}</td><td>${e(s.desc)}</td><td>${e(s.signup)}</td><td><span class="bd ${/正常/.test(s.status)?'ok':'w'}">${e(s.status)}</span></td><td>${e(s.roles)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="grid2" style="margin-bottom:24px"><div class="card"><h3>後台與表單</h3><ul class="l">${H.dashboardLinks.map(x=>`<li>${link(x.name,x.link)}${pend(x.name,x.link)?' <span class="bd w">連結待補</span>':''}</li>`).join('')}</ul></div>
+  <div class="card"><h3>品牌口號</h3>${H.slogans.map(s=>`<p style="margin:10px 0 0"><b>${e(s.product)}</b>：「${e(s.text)}」<br><span class="mut sm">${e(s.point)}</span></p>`).join('')}</div></div>
+  <div class="grid3" style="margin-bottom:24px">${H.domains.map(d=>`<div class="card"><h3>${e(d.title)}</h3><ul class="l">${d.items.map(i=>`<li>${e(i)}</li>`).join('')}</ul></div>`).join('')}</div>
+  <h3 style="margin-bottom:10px">安全紅燈區（全員必守）</h3><div class="grid3" style="margin-bottom:24px">${H.safety.map(s=>`<div class="card" style="border-color:var(--acc)"><b>${e(s.title)}</b><p class="sm" style="margin:6px 0 0">${e(s.text)}</p></div>`).join('')}</div>
+  <h3 style="margin-bottom:10px">國小端培訓檢核 E-01～E-${pad(H.checksElementary.length)}</h3>
+  <div class="card scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>編號</th><th>對象</th><th>項目</th><th>範圍</th><th>驗收方式</th></tr></thead><tbody>${H.checksElementary.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-bottom:10px">小鷹國中端銜接檢核 J-01～J-${pad(H.checksJunior.length)}</h3>
+  <div class="card scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>編號</th><th>對象</th><th>時程</th><th>項目</th><th>驗收方式</th></tr></thead><tbody>${H.checksJunior.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <h3 style="margin-bottom:10px">小六升國一銜接</h3><div class="grid3" style="margin-bottom:24px">${H.bridge.map(b=>`<div class="card"><span class="bd a">${e(b.phase)}</span><h3 style="margin:8px 0 4px">${e(b.name)}</h3><p class="sm" style="margin:0">${e(b.focus)}</p><p class="sm mut" style="margin:6px 0 0">指標：${e(b.kpi)}</p></div>`).join('')}</div>
+  <div class="grid2"><div class="card"><h3>聯合招生分校</h3>${H.campuses.map(c=>`<p style="margin:8px 0 0"><b>${e(c.system)}</b>：${c.list.map(e).join('、')}</p>`).join('')}</div>
+  <div class="card"><h3>跨部培訓增補手冊</h3>${H.handbook.map(h=>`<p style="margin:8px 0 2px"><b>${e(h.chapter)}</b></p><ul class="l sm" style="margin:0">${h.sections.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`).join('')}</div></div>
+  <p class="mut sm" style="margin-top:16px">${e(H.meta.note)}</p>`;
+}
+
+/* ---------- 分頁 ---------- */
+function render(){
+  const ok = !!(LIB && D.me && ['manager','mentor','trainee'].includes(D.mode));
+  if(D.me && ['manager','mentor','trainee'].includes(D.mode) && !LIB && !render.fetching){ render.fetching=true; api('boot', true).then(()=>{ render.fetching=false; render(); }).catch(()=>{ render.fetching=false; }); }
+  const tabs = ok ? TABS : TABS.slice(0,1); if(!tabs.some(t=>t[0]===V.tab)) V.tab='board';
+  const cur=V.tab;
+  $('tabs').innerHTML=tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${k===cur?'on':''}">${l}</a>`).join('');
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on', s.id===cur));
+  head();
+  ({board:rBoard, journey:rJourney, certs:rCerts, audit:rAudit, scores:rScores, tracking:rTracking, resources:rResources})[cur]();
+}
+$('tabs').addEventListener('click', ev=>{ const a=ev.target.closest('[data-tab]'); if(!a) return; ev.preventDefault(); V.tab=a.dataset.tab; render(); scrollTo(0,0); });
+function logoutAll(){ const t=TOKEN; TOKEN=''; keep(''); try{ google.accounts.id.disableAutoSelect(); }catch(_){} call('logout', t).catch(()=>{}).finally(()=>location.reload()); }
+$('who').addEventListener('click', ev=>{ if(ev.target.id==='bOut') logoutAll(); });
+
+document.querySelector('main').addEventListener('click', ev=>{
+  const b=ev.target.closest('button'); if(!b) return; const d=b.dataset;
+  if(b.id==='bAdd') dPerson(); else if(b.id==='bAsg') dAssign();
+  else if(b.id==='bBatch') run(b, ()=>api('batchAi'), r=>{ const x=r.batch||{}; return `AI 檢查完成 ${x.ok||0} 件`+(x.fail?`，失敗 ${x.fail} 件`:'')+(x.left?`，還有 ${x.left} 件請再按一次`:''); });
+  else if(d.ai) run(b, ()=>api('aiReview', d.ai), 'AI 檢查完成，請確認是否派發');
+  else if(d.man) dManual(d.man); else if(d.ok) dDecide(d.ok, true); else if(d.rj) dDecide(d.rj, false);
+  else if(d.sub) dSubmit(d.sub); else if(d.au) dAudit(d.au);
+  else if(d.apv) dReview(d.apv, true); else if(d.rej) dReview(d.rej, false);
+  else if(d.men) dMentor(d.men); else if(d.edt) dPerson(d.edt);
+  else if(d.jr){ V.jSel=d.jr; V.jStage=0; V.tab='journey'; render(); scrollTo(0,0); }
+  else if(d.st){ V.jStage=+d.st; rJourney(); }
+  else if(b.id==='lkSave'){ const li=$('certs')._li, links={}; let bad=0;
+    document.querySelectorAll('[data-lk]').forEach(inp=>{ const v=inp.value.trim(), n=li[+inp.dataset.lk].name; if(!v) return; if(safeUrl(v)) links[n]=v; else bad++; });
+    if(bad) return toast(bad+' 個網址不是 https:\/\/ 開頭，請修正');
+    run(b, ()=>api('saveLinks', links), '連結已儲存'); }
+});
+document.querySelector('main').addEventListener('change', ev=>{
+  const t=ev.target; if(t.id==='jSel'){ V.jSel=t.value; V.jStage=0; rJourney(); } else if(t.id==='mRole'){ V.manusRole=t.value; rCerts(); } else if(t.id==='tPer'){ V.period=+t.value; rTracking(); }
+});
+
+render();
+api('boot', true).then(()=>{ V.ready=true; render(); }).catch(err=>{ V.ready=true; $('note').textContent='讀取資料時發生問題：'+(err&&err.message||'請重新整理'); render(); });
+}
+</script>
+</body>
+</html>
