@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#ececee);--mut:light-dark(#5d6168,#9a9ea6);--line:light-dark(#d4d6da,#2d3035);--acc:#ff4f00;--accs:light-dark(#ffe9df,#3a2116);--ok:light-dark(#0f7a4a,#46c98b);--oks:light-dark(#e1f4ea,#15301f);--warn:light-dark(#a35a00,#f0a640);--warns:light-dark(#fff1dc,#33260f);--bad:light-dark(#b3261e,#ff7d73);--bads:light-dark(#fde7e5,#3a1917);--blk:light-dark(#111,#ececee)}
@@ -95,9 +96,27 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 .hrow{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .tl{border-inline-start:2px solid var(--line);margin-inline-start:6px;padding-inline-start:14px}.tl div{position:relative;margin:8px 0;font-size:14px}.tl div::before{content:"";position:absolute;inset-inline-start:-20px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--line)}.tl div.ok::before{background:var(--ok)}.tl div.w::before{background:var(--acc)}
 </style>
+<style>
+.lib{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.lib{grid-template-columns:minmax(0,1fr)}}
+.libnav{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto;padding:8px}
+@media(max-width:860px){.libnav{position:static;max-height:none}}
+.libnav button{display:block;width:100%;text-align:start;border:0;background:transparent;min-height:40px;padding:8px 10px;border-radius:8px;font-size:14px;line-height:1.35}
+.libnav button.on{background:var(--blk);color:var(--bg)}
+.libnav small{display:block;opacity:.65;font-size:12px}
+.doc{font-size:16px;line-height:1.75;overflow-wrap:anywhere}
+.doc h1{font-size:26px;margin:4px 0 12px}.doc h2{font-size:21px;margin:28px 0 8px;padding-top:12px;border-top:1px solid var(--line)}.doc h3{font-size:17px;margin:20px 0 6px}
+.doc p,.doc li{margin:6px 0}.doc ul,.doc ol{padding-inline-start:22px}
+.doc blockquote{margin:8px 0;padding:6px 12px;border-inline-start:3px solid var(--line);color:var(--mut)}
+.doc pre{white-space:pre-wrap;font:14px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",monospace;background:var(--bg);padding:12px;border-radius:8px}
+.doc .tw{overflow-x:auto;margin:8px 0 14px}.doc table{font-size:14px;min-width:480px}.doc td,.doc th{border:1px solid var(--line);padding:6px 8px}
+.doc .hit{background:var(--accs);outline:2px solid var(--acc);border-radius:4px}
+.rlink{background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:3px;cursor:pointer;font:inherit;text-align:start}
+</style>
 <main class="wrap">
   <section id="board"></section>
   <section id="journey"></section>
+  <section id="library"></section>
   <section id="certs"></section>
   <section id="audit"></section>
   <section id="scores"></section>
@@ -127,10 +146,11 @@ a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
 <script>
 {
 const API_URL = 'https://script.google.com/macros/s/AKfycbzRp323scsTpLgHKybX-2io3lJuwcvy0tQi2IkkKQJNKp6cBO-_uWUSDud5DQ5pj2Q-Lg/exec';
+let DOCS = [], DOCCACHE = {};
 let LIB = null, RM = {}, SB = {}, CERTS = {bound:[], advanced:[], note:''}, MANUS = {}, SYS = [], HUB = null, ROLES = [];
 function setLib(L){ LIB = L; RM = L.ROLE_META; SB = L.STAGES_BY_ROLE; CERTS = L.CERTS; MANUS = L.MANUS_SPEC; SYS = L.SYSTEM_LINKS; HUB = L.RESOURCE_HUB; ROLES = Object.keys(SB); if(!V.manusRole) V.manusRole = ROLES[0]; }
 const TH = 80, OVERDUE = 3;
-const TABS = [['board','訓練看板'],['journey','成長旅程'],['certs','認證與連結'],['audit','稽核複核'],['scores','評分看板'],['tracking','長期追蹤'],['resources','資源中心']];
+const TABS = [['board','訓練看板'],['journey','成長旅程'],['library','教材庫'],['certs','認證與連結'],['audit','稽核複核'],['scores','評分看板'],['tracking','長期追蹤'],['resources','資源中心']];
 const ST = {wait:'待提交', check:'待檢查', confirm:'待確認', pass:'已通過', grad:'已結業', redo:'打回重做'};
 let D = {me:null, mode:'guest', people:[], tasks:[], links:{}, mentors:[], names:{}, aiReady:false, today:''};
 const V = {ready:false, jSel:null, jStage:0, period:30, manusRole:'', tab:'board'};
@@ -161,7 +181,7 @@ function call(fn, ...args){
   return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({fn, args})})
     .then(res => { if(!res.ok) throw new Error('連線失敗（'+res.status+'），請稍後再試'); return res.json(); })
     .then(r => { if(r && r.error) throw new Error(r.error);
-      if(r && 'me' in r){ const L = r.lib; delete r.lib; D = Object.assign({people:[],tasks:[],mentors:[],names:{},links:{}}, r); if(L) setLib(L); }
+      if(r && 'me' in r){ const L = r.lib; delete r.lib; if(r.docs){ DOCS = r.docs; delete r.docs; } D = Object.assign({people:[],tasks:[],mentors:[],names:{},links:{}}, r); if(L) setLib(L); }
       return r; });
 }
 const api = (fn, ...args) => call(fn, TOKEN, ...args);
@@ -404,8 +424,40 @@ function rJourney(){
   <div class="steps">${L.map(s=>`<button data-st="${s.no}" class="${s.no<cur?'done':s.no===cur?'cur':''} ${s.no===V.jStage?'sel':''}"><b>${s.no}</b>${e(s.title)}</button>`).join('')}</div>
   <div class="grid2"><div class="card"><h3 style="margin-bottom:10px">階段 ${st.no}｜${e(st.title)}</h3>
   <dl><dt>內容</dt><dd>${e(st.content)}</dd><dt>目標</dt><dd>${e(st.goal)}</dd><dt>驗收</dt><dd>${e(st.acceptance||'—')}</dd>${st.cert?`<dt>認證</dt><dd><span class="bd a">${e(st.cert)}</span>　最終評分達 ${TH} 分取得</dd>`:''}</dl></div>
-  <div class="card"><h3>參考素材</h3><ul class="l">${(st.resources||[]).map(r=>`<li>${link(r.name,r.link)}　<span class="mut sm">${e(r.source)}${r.desc?'・'+e(r.desc):''}</span>${pend(r.name,r.link)?' <span class="bd w">連結待補</span>':''}</li>`).join('')}</ul>
+  <div class="card"><h3>參考素材</h3><ul class="l">${(st.resources||[]).map(r=>`<li>${docBtn(r.name,r.link)}　<span class="mut sm">${e(r.source)}${r.desc?'・'+e(r.desc):''}</span>${pend(r.name,r.link)?' <span class="bd w">連結待補</span>':''}</li>`).join('')}</ul>
   ${p?`<h3 style="margin-top:18px">這個階段的紀錄</h3>${tks.length?`<div class="tl">${tks.map(t=>{ const sc=fscore(t); return `<div class="${t.status===ST.pass||t.status===ST.grad?'ok':'w'}">${e(t.assigned)}　${badge(t.status)}${sc!=null?'　'+sc+' 分':''}</div>`; }).join('')}</div>`:'<p class="mut sm">尚未派發。</p>'}`:''}</div></div>`;
+}
+
+/* ---------- 教材庫 ---------- */
+const DOCMAP = [['報到導引','onboard'],['行政內容細則','admin-detail'],['WORKDO','workdo'],['善化金牌班務','sop-shanhua'],['新市金牌班務','sop-xinshi'],['業務工作日誌','worklog'],['兒美','kids-english'],['講桌實戰','winter-desk'],['老師更好上手','winter-desk'],['全週期營運','winter-ops'],['品牌規範','brand'],['系統資料庫','sysdb'],['增補手冊','handbook'],['資源總覽','overview'],['授課內容盤點','teacher-inventory'],['資源打包索引','index']];
+function docFor(name){
+  const n=String(name||''); const m=DOCMAP.find(([k])=>n.toUpperCase().includes(k.toUpperCase())); if(!m || !DOCS.some(d=>d.id===m[1])) return null;
+  const inner=(/[（(]([^）)]+)[）)]/.exec(n)||[])[1]||''; const hints=inner.split(/[／\/、，,＋+]/).map(x=>x.replace(/階段[一二三四五六七八九十～~、]+|\s/g,'').trim()).filter(x=>x.length>=2);
+  const ax=/附件\s*([A-F])/i.exec(n); if(ax) hints.unshift('附件 '+ax[1].toUpperCase(), '附件'+ax[1].toUpperCase());
+  return {id:m[1], hints};
+}
+const docBtn = (name, fallback) => { const d=docFor(name); return d ? `<button type="button" class="rlink" data-doc="${e(d.id)}" data-hint="${e(d.hints.join('|'))}">${e(name)}</button>` : link(name, fallback); };
+function openDoc(id, hints){ V.doc=id; V.hint=hints||''; V.tab='library'; render(); scrollTo(0,0); }
+function rLibrary(){
+  const el=$('library');
+  if(!DOCS.length){ el.innerHTML='<div class="card"><h2>教材庫</h2><p class="mut">教材庫還沒有建立內容，請洽培訓負責人。</p></div>'; return; }
+  if(!V.doc || !DOCS.some(d=>d.id===V.doc)) V.doc=DOCS[0].id;
+  const cur=DOCS.find(d=>d.id===V.doc);
+  el.innerHTML=`<div class="head"><div><h2>教材庫</h2><div class="mut sm">原始培訓資料的完整內容，共 ${DOCS.length} 份。成長旅程的「參考素材」點下去會直接跳到對應段落。</div></div></div>
+  <div class="lib"><nav class="card libnav" aria-label="教材清單">${DOCS.map(d=>`<button type="button" data-docnav="${e(d.id)}" class="${d.id===V.doc?'on':''}">${e(d.title)}<small>${e(d.source)}</small></button>`).join('')}</nav>
+  <article class="card"><div class="mut sm">${e(cur.source)}</div><div id="docbody" class="doc"><p class="mut">載入中…</p></div></article></div>`;
+  const show = d => {
+    const box=$('docbody'); if(!box || V.doc!==d.id) return;
+    if(window.DOMPurify){ box.innerHTML=DOMPurify.sanitize(d.html, {FORBID_TAGS:['style','form','input','button','textarea','select','img','iframe'], FORBID_ATTR:['style']}); box.querySelectorAll('a').forEach(a=>{ if(!/^https:/.test(a.getAttribute('href')||'')) a.removeAttribute('href'); else { a.target='_blank'; a.rel='noopener'; } }); }
+    else box.textContent=new DOMParser().parseFromString(d.html,'text/html').body.textContent;
+    if(!box.querySelector('h1')){ const h=document.createElement('h1'); h.textContent=d.title; box.prepend(h); }
+    if(V.hint){ const hs=V.hint.split('|').filter(Boolean); const heads=[...box.querySelectorAll('h1,h2,h3,strong,th,td,pre')];
+      let t=null; for(const k of hs){ t=heads.find(x=>x.textContent.replace(/\s/g,'').includes(k.replace(/\s/g,''))); if(t) break; }
+      if(t){ t.classList.add('hit'); setTimeout(()=>t.scrollIntoView({block:'start', behavior:'smooth'}),50); }
+      V.hint=''; }
+  };
+  if(DOCCACHE[V.doc]) show(DOCCACHE[V.doc]);
+  else api('getDoc', V.doc).then(d=>{ DOCCACHE[d.id]=d; show(d); }).catch(err=>{ const b=$('docbody'); if(b) b.textContent='讀取失敗：'+err.message; });
 }
 
 /* ---------- 認證與連結 ---------- */
@@ -495,7 +547,7 @@ function rResources(){
   <div class="card scroll" style="margin-bottom:24px"><table class="stack"><thead><tr><th>編號</th><th>對象</th><th>時程</th><th>項目</th><th>驗收方式</th></tr></thead><tbody>${H.checksJunior.map(r=>`<tr>${r.map(c=>`<td>${e(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <h3 style="margin-bottom:10px">小六升國一銜接</h3><div class="grid3" style="margin-bottom:24px">${H.bridge.map(b=>`<div class="card"><span class="bd a">${e(b.phase)}</span><h3 style="margin:8px 0 4px">${e(b.name)}</h3><p class="sm" style="margin:0">${e(b.focus)}</p><p class="sm mut" style="margin:6px 0 0">指標：${e(b.kpi)}</p></div>`).join('')}</div>
   <div class="grid2"><div class="card"><h3>聯合招生分校</h3>${H.campuses.map(c=>`<p style="margin:8px 0 0"><b>${e(c.system)}</b>：${c.list.map(e).join('、')}</p>`).join('')}</div>
-  <div class="card"><h3>跨部培訓增補手冊</h3>${H.handbook.map(h=>`<p style="margin:8px 0 2px"><b>${e(h.chapter)}</b></p><ul class="l sm" style="margin:0">${h.sections.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`).join('')}</div></div>
+  <div class="card"><h3>${docBtn('國小端暨小鷹跨部培訓增補手冊','')}</h3>${H.handbook.map(h=>`<p style="margin:8px 0 2px"><b>${e(h.chapter)}</b></p><ul class="l sm" style="margin:0">${h.sections.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`).join('')}</div></div>
   <p class="mut sm" style="margin-top:16px">${e(H.meta.note)}</p>`;
 }
 
@@ -508,7 +560,7 @@ function render(){
   $('tabs').innerHTML=tabs.map(([k,l])=>`<a href="#" data-tab="${k}" class="${k===cur?'on':''}">${l}</a>`).join('');
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on', s.id===cur));
   head();
-  ({board:rBoard, journey:rJourney, certs:rCerts, audit:rAudit, scores:rScores, tracking:rTracking, resources:rResources})[cur]();
+  ({board:rBoard, journey:rJourney, library:rLibrary, certs:rCerts, audit:rAudit, scores:rScores, tracking:rTracking, resources:rResources})[cur]();
 }
 $('tabs').addEventListener('click', ev=>{ const a=ev.target.closest('[data-tab]'); if(!a) return; ev.preventDefault(); V.tab=a.dataset.tab; render(); scrollTo(0,0); });
 function logoutAll(){ const t=TOKEN; TOKEN=''; keep(''); try{ google.accounts.id.disableAutoSelect(); }catch(_){} call('logout', t).catch(()=>{}).finally(()=>location.reload()); }
@@ -525,6 +577,8 @@ document.querySelector('main').addEventListener('click', ev=>{
   else if(d.men) dMentor(d.men); else if(d.edt) dPerson(d.edt);
   else if(d.jr){ V.jSel=d.jr; V.jStage=0; V.tab='journey'; render(); scrollTo(0,0); }
   else if(d.st){ V.jStage=+d.st; rJourney(); }
+  else if(d.doc){ openDoc(d.doc, d.hint); }
+  else if(d.docnav){ V.doc=d.docnav; V.hint=''; rLibrary(); }
   else if(b.id==='lkSave'){ const li=$('certs')._li, links={}; let bad=0;
     document.querySelectorAll('[data-lk]').forEach(inp=>{ const v=inp.value.trim(), n=li[+inp.dataset.lk].name; if(!v) return; if(safeUrl(v)) links[n]=v; else bad++; });
     if(bad) return toast(bad+' 個網址不是 https:\/\/ 開頭，請修正');

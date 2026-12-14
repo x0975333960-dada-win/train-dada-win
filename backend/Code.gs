@@ -14,7 +14,7 @@ const DEFAULT_MODEL = 'claude-sonnet-5-5';   // 可在「指令碼屬性」用 A
 const SITE_URL = 'https://train.dada-win.com';  // 工作台網址（提醒信連結用）
 // Google 登入用的 OAuth 用戶端 ID：存在「指令碼屬性」GOOGLE_CLIENT_ID
 
-const SH = { P: '人員', T: '任務', L: '連結' };
+const SH = { P: '人員', T: '任務', L: '連結', D: '教材庫' };
 const ST = { wait: '待提交', check: '待檢查', confirm: '待確認', pass: '已通過', grad: '已結業', redo: '打回重做' };
 const IDENT = { mgr: '負責人', mentor: '導師', trainee: '新人', pending: '待審核', rejected: '已拒絕' };
 const BRANCHES = ['總部', '善化', '新市', '麻豆', '新化', '德光', '大灣', '永康'];
@@ -213,7 +213,7 @@ function boot(token, withLib) {
     if (!ACTIVE(me)) return Object.assign(base, { me: pub_(me), mode: me.ident === IDENT.pending ? 'pending' : 'rejected', people: [], tasks: [], mentors: [], names: {} });
     // 內容庫與連結只給已核准的人
     base.links = linksMap_();
-    if (withLib) base.lib = LIB;
+    if (withLib) { base.lib = LIB; base.docs = docsIndex_(); }
     const mgr = isMgr_(me);
     const visP = w.people.filter(ACTIVE).filter(p => mgr || p.no === me.no || (me.ident === IDENT.mentor && p.mentor === me.no));
     const nos = {}; visP.forEach(p => nos[p.no] = 1);
@@ -579,8 +579,29 @@ function menuApiKey() {
   ui.alert('已儲存。工作台的「AI 檢查」按鈕和每晚 00:30 的自動檢查都會使用這把金鑰。');
 }
 
+// ======================== 教材庫 ========================
+// 工作表「教材庫」：文件代號｜標題｜來源檔案｜排序｜段落｜內容（內容超過單格上限時分成多列）
+function docRows_() {
+  const s = ss_().getSheetByName(SH.D);
+  if (!s || s.getLastRow() < 2) return [];
+  return s.getRange(2, 1, s.getLastRow() - 1, 6).getValues().filter(r => r[0]);
+}
+function docsIndex_() {
+  const m = {};
+  docRows_().forEach(r => { const id = String(r[0]); if (!m[id]) m[id] = { id, title: String(r[1]), source: String(r[2]), order: +r[3] || 0, size: 0 }; m[id].size += String(r[5]).length; });
+  return Object.keys(m).map(k => m[k]).sort((a, b) => a.order - b.order);
+}
+function getDoc(token, id) {
+  return safe_(() => {
+    need_(token);
+    const rows = docRows_().filter(r => String(r[0]) === String(id)).sort((a, b) => (+a[4]) - (+b[4]));
+    if (!rows.length) throw new Error('找不到這份教材');
+    return { id: String(id), title: String(rows[0][1]), source: String(rows[0][2]), html: rows.map(r => String(r[5])).join('') };
+  });
+}
+
 // ======================== API 對照表 ========================
-const API_ = { boot, googleLogin, logout, apply, review, savePerson, setMentor, assign, submit, aiReview, manualScore, decide, audit, saveLinks, batchAi };
+const API_ = { boot, googleLogin, getDoc, logout, apply, review, savePerson, setMentor, assign, submit, aiReview, manualScore, decide, audit, saveLinks, batchAi };
 
 function menuClientId() {
   const ui = SpreadsheetApp.getUi();
