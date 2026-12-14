@@ -207,50 +207,31 @@ function onGoogle(resp){
 }
 function mountGoogle(box){
   if(!box || !D.googleClientId) return;
-  let n=0; const go=()=>{ const g=window.google&&google.accounts&&google.accounts.id; if(!g){ if(++n<40) setTimeout(go,250); else box.innerHTML='<p class="mut sm">Google 登入按鈕載入失敗，請重新整理，或改用工號＋PIN。</p>'; return; }
+  let n=0; const go=()=>{ const g=window.google&&google.accounts&&google.accounts.id; if(!g){ if(++n<40) setTimeout(go,250); else box.innerHTML='<p class="mut sm">Google 登入按鈕載入失敗，請重新整理頁面。</p>'; return; }
     g.initialize({client_id:D.googleClientId, callback:onGoogle, ux_mode:'popup', auto_select:false, context:'signin'});
     g.renderButton(box, {theme:'outline', size:'large', text:'signin_with', shape:'pill', locale:'zh-TW', width:280}); };
   go();
 }
 function rLogin(el){
   if(V.applying) return rApply(el);
-  const gmail=D.googleEmail, hasG=!!D.googleClientId;
+  const gmail=D.googleEmail;
   el.innerHTML=`<div id="login" class="card">${gmail?`<h2>還沒加入工作台</h2><p>你用 <b>${e(gmail)}</b> 登入了，但還沒有加入。新進同仁請按「申請加入」，培訓負責人核准後就能使用。</p>
     <div class="row" style="margin-top:14px"><button class="p" type="button" id="lApply">申請加入</button><button type="button" id="lOther">換別的帳號</button></div>`
-  :`<h2>登入培訓工作台</h2><p class="mut sm">同仁請用自己的 Google 帳號登入（公司信箱或個人 Gmail 都可以）。</p>
-    ${hasG?'<div id="gbtn" style="min-height:44px;margin:14px 0 6px"></div>':''}
-    <details${hasG?'':' open'} style="margin-top:12px"><summary class="mut sm" style="cursor:pointer">沒有 Google 帳號？用工號＋PIN 登入</summary>
-    <form id="fLogin"><label for="lNo">工號</label><input id="lNo" autocomplete="username" required>
-    <label for="lPin">PIN</label><input id="lPin" type="password" inputmode="numeric" autocomplete="current-password" required>
-    <div class="row" style="margin-top:16px"><button class="p" type="submit" id="lGo">登入</button></div></form></details>
-    <p class="mut sm" style="margin-top:16px">新進同仁：先登入 Google，再按「申請加入」。沒有 Google 帳號的人可以 <a href="#" id="lApply">直接申請</a>（要自己設 PIN）。</p>`}</div>`;
+  :`<h2>登入培訓工作台</h2><p class="mut sm">請用你自己的 Google 帳號登入（公司信箱或個人 Gmail 都可以）。新進同仁登入後按「申請加入」即可。</p>
+    ${D.googleClientId?'<div id="gbtn" style="min-height:44px;margin:16px 0 4px"></div>':'<p class="sm" style="color:var(--warn)">Google 登入尚未設定，請洽培訓負責人。</p>'}
+    <p class="mut sm" style="margin-top:14px">還沒有 Google 帳號？可以免費申請一個 Gmail 再回來登入。</p>`}</div>`;
   if(!gmail) mountGoogle($('gbtn'));
-  const f=$('fLogin'); if(f) f.onsubmit = ev => { ev.preventDefault(); const b=$('lGo');
-    run(b, async()=>{ const r=await call('login', $('lNo').value, $('lPin').value); TOKEN=r.token; keep(TOKEN); await api('boot', true); }, '登入成功'); };
-  $('lApply').onclick = ev => { ev.preventDefault(); V.applying=true; rBoard(); };
+  const a=$('lApply'); if(a) a.onclick = () => { V.applying=true; rBoard(); };
   const o=$('lOther'); if(o) o.onclick = () => logoutAll();
 }
 function rApply(el){
-  if(V.applied){ el.innerHTML=`<div id="login" class="card"><h2>申請已送出</h2><p>培訓負責人核准後，就能用你的<b>工號</b>和剛剛設定的 <b>PIN</b> 登入。</p><button id="aBack">回到登入</button></div>`; $('aBack').onclick=()=>{ V.applying=false; V.applied=false; rBoard(); }; return; }
-  const br=D.branches||[], roles=D.roles||ROLES;
-  el.innerHTML=`<div id="login" class="card"><h2>申請加入</h2><p class="mut sm">填好後送出，培訓負責人會審核。PIN 是你之後登入用的密碼，請自己記好、不要告訴別人。</p>
+  el.innerHTML=`<div id="login" class="card"><h2>申請加入</h2><p class="mut sm">填好姓名後送出，培訓負責人會幫你安排分校、職務與帶教導師。</p>
   <form id="fApply"><label for="aNm">姓名</label><input id="aNm" required autocomplete="name">
-  <label for="aNo">工號（不確定請問分校主任）</label><input id="aNo" required>
-  <label for="aBr">所屬分校</label><select id="aBr" required><option value="">請選擇</option>${br.map(b=>`<option>${e(b)}</option>`).join('')}</select>
-  <label for="aRole">應徵職務</label><select id="aRole"><option value="">不確定</option>${roles.map(r=>`<option value="${e(r)}">${e(rl(r))}</option>`).join('')}</select>
-  ${D.googleEmail?`<label>Google 帳號（核准後用它登入）</label><div class="box" style="margin:0">${e(D.googleEmail)}</div>`:`<label for="aEm">Email（選填，用來收通知）</label><input id="aEm" type="email" autocomplete="email">`}
-  <label for="aJd">到職日期</label><input id="aJd" type="date" value="${today()}">
-  <div class="grid2"><div><label for="aPin">${D.googleEmail?'PIN（選填，忘記帶手機時備用）':'設定 PIN（4–8 位數字）'}</label><input id="aPin" type="password" inputmode="numeric" autocomplete="new-password" ${D.googleEmail?'':'required'}></div>
-  <div><label for="aPin2">再輸入一次</label><input id="aPin2" type="password" inputmode="numeric" autocomplete="new-password" ${D.googleEmail?'':'required'}></div></div>
-  <label for="aNote">想讓負責人知道的事（選填）</label><input id="aNote">
+  <label>Google 帳號（核准後用它登入）</label><div class="box" style="margin:0">${e(D.googleEmail||'')}</div>
   <div class="row" style="margin-top:16px"><button class="p" type="submit" id="aGo">送出申請</button><button type="button" id="aCancel">取消</button></div></form></div>`;
   $('aCancel').onclick=()=>{ V.applying=false; rBoard(); };
-  $('fApply').onsubmit = ev => { ev.preventDefault(); const g=id=>$(id).value.trim();
-    if((g('aPin')||!D.googleEmail) && !/^\d{4,8}$/.test(g('aPin'))) return toast('PIN 需為 4–8 位數字');
-    if(g('aPin')!==g('aPin2')) return toast('兩次輸入的 PIN 不一樣');
-    if(!g('aBr')) return toast('請選擇所屬分校');
-    const em=$('aEm')?g('aEm'):'';
-    run($('aGo'), async()=>{ await call('apply', {name:g('aNm'), no:g('aNo'), branch:g('aBr'), role:g('aRole'), email:em, joinDate:g('aJd'), pin:g('aPin'), note:g('aNote')}, TOKEN); if(D.googleEmail){ V.applying=false; await api('boot'); } else V.applied=true; }, '申請已送出'); };
+  $('fApply').onsubmit = ev => { ev.preventDefault(); const nm=$('aNm').value.trim(); if(!nm) return toast('請填寫姓名');
+    run($('aGo'), async()=>{ await call('apply', {name:nm}, TOKEN); V.applying=false; await api('boot'); }, '申請已送出'); };
 }
 
 /* ---------- 訓練看板 ---------- */
@@ -286,9 +267,9 @@ function rBoard(){
     h+='<div class="card"><h2>還沒有你的培訓角色</h2><p class="mut">請培訓負責人在人員名單幫你設定培訓角色。</p></div>';
   }
   if(isMgr() && (D.applicants||[]).length){
-    h+=`<div class="head"><div><h2>待審核申請 <span style="color:var(--acc)">${D.applicants.length}</span></h2><div class="mut sm">核准時指定身份、培訓角色與導師</div></div></div>
-    <div class="card scroll" style="margin-bottom:28px"><table class="stack"><thead><tr><th>姓名</th><th>工號</th><th>分校</th><th>申請內容</th><th>申請時間</th><th></th></tr></thead><tbody>
-    ${D.applicants.map(p=>`<tr><td>${e(p.name)}${p.email?`<div class="mut sm">${e(p.email)}</div>`:''}</td><td>${e(p.no)}</td><td>${e(p.branch)}</td><td class="sm">${e(p.note)}</td><td class="sm">${fmt(p.createdAt)}</td><td><div class="row"><button class="s p" data-apv="${e(p.no)}">核准</button><button class="s" data-rej="${e(p.no)}">拒絕</button></div></td></tr>`).join('')}
+    h+=`<div class="head"><div><h2>待審核申請 <span style="color:var(--acc)">${D.applicants.length}</span></h2><div class="mut sm">核准時安排分校、身份、培訓角色與帶教導師</div></div></div>
+    <div class="card scroll" style="margin-bottom:28px"><table class="stack"><thead><tr><th>姓名</th><th>Google 帳號</th><th>申請時間</th><th></th></tr></thead><tbody>
+    ${D.applicants.map(p=>`<tr><td>${e(p.name)}</td><td class="sm">${e(p.email)}</td><td class="sm">${fmt(p.createdAt)}</td><td><div class="row"><button class="s p" data-apv="${e(p.no)}">核准</button><button class="s" data-rej="${e(p.no)}">拒絕</button></div></td></tr>`).join('')}
     </tbody></table></div>`;
   }
   if(isStaff()){
@@ -299,10 +280,10 @@ function rBoard(){
     ${D.aiReady?'':'<div class="card sm" style="margin-bottom:14px;border-color:var(--acc)">尚未設定 Claude API 金鑰，AI 檢查暫時無法使用，可先用「手動評分」。負責人請在試算表上方選單「培訓工作台 → ② 設定 Claude API 金鑰」。</div>'}
     <div class="cols">${[[ST.check,'hot'],[ST.confirm,''],[ST.wait,''],[ST.redo,'']].map(([st,c])=>{ const l=ts.filter(t=>t.status===st); return `<div class="col ${c}"><h3><span>${st}</span><span>${l.length}</span></h3>${l.map(card).join('')||'<div class="empty">沒有</div>'}</div>`; }).join('')}</div>
     <h2 style="margin:30px 0 12px">${isMgr()?'人員名單':'新人名單'}</h2>
-    <div class="card scroll"><table class="stack"><thead><tr><th>姓名</th><th>工號／分校</th><th>身份／角色</th><th>帶教導師</th><th>進度</th><th>狀態</th><th></th></tr></thead><tbody>
+    <div class="card scroll"><table class="stack"><thead><tr><th>姓名</th><th>分校</th><th>身份／角色</th><th>帶教導師</th><th>進度</th><th>狀態</th><th></th></tr></thead><tbody>
     ${(isMgr()?D.people:managed()).slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).map(p=>{ const n=p.role?lib(p.role).length:0, done=p.status==='已結業'?n:Math.max(0,(p.stage||1)-1);
-      return `<tr><td>${e(p.name)}${p.email?`<div class="mut sm">${e(p.email)}</div>`:''}</td><td>${e(p.no)}${p.branch?`<div class="mut sm">${e(p.branch)}</div>`:''}</td><td>${e(p.ident)}${p.role?'・'+e(rl(p.role)):''}</td><td>${p.mentor?e(nm(p.mentor)):(p.role?'<span class="mut">未指派</span>':'')}</td>
-      <td style="min-width:120px">${p.role?`<div class="bar"><i style="width:${done/n*100}%"></i></div><span class="sm mut">${done}/${n} 階段</span>`:''}</td><td>${e(p.status)}${isMgr()&&!p.hasPin?'<div class="sm" style="color:var(--warn)">未設 PIN</div>':''}</td>
+      return `<tr><td>${e(p.name)}${p.email?`<div class="mut sm">${e(p.email)}</div>`:''}</td><td>${e(p.branch)||'<span class="mut">未安排</span>'}</td><td>${e(p.ident)}${p.role?'・'+e(rl(p.role)):''}</td><td>${p.mentor?e(nm(p.mentor)):(p.role?'<span class="mut">未指派</span>':'')}</td>
+      <td style="min-width:120px">${p.role?`<div class="bar"><i style="width:${done/n*100}%"></i></div><span class="sm mut">${done}/${n} 階段</span>`:''}</td><td>${e(p.status)}</td>
       <td><div class="row">${isMgr()?`<button class="s" data-edt="${e(p.no)}">編輯</button>${p.role?`<button class="s" data-men="${e(p.no)}">指派導師</button>`:''}`:''}${p.role?`<button class="s" data-jr="${e(p.no)}">看旅程</button>`:''}</div></td></tr>`; }).join('')||'<tr><td colspan="7" class="mut">尚無人員，按「新增人員」開始。</td></tr>'}
     </tbody></table></div>`;
   }
@@ -313,42 +294,42 @@ function rBoard(){
 function opts(list, sel){ return list.map(([v,l])=>`<option value="${e(v)}"${String(v)===String(sel)?' selected':''}>${e(l)}</option>`).join(''); }
 function dPerson(no){
   const ex=no?P(no):null;
-  const mentorOpts=[['','（未指派）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no, m.name+'（'+m.no+'）'])];
+  const mentorOpts=[['','（未指派）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no, m.name])];
   dlg(`<h2>${ex?'編輯：'+e(ex.name):'新增人員'}</h2>
-  <div class="grid2"><div><label for="fNo">工號（登入用，建立後不能改）</label><input id="fNo" value="${e(ex?.no||'')}" ${ex?'disabled':''}></div><div><label for="fNm">姓名</label><input id="fNm" value="${e(ex?.name||'')}"></div></div>
-  <label for="fEm">公司 Google Email（選填，有填就能用 Google 帳號直接登入、收提醒信）</label><input id="fEm" type="email" value="${e(ex?.email||'')}">
-  <div class="grid2"><div><label for="fId">身份</label><select id="fId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']], ex?.ident||'新人')}</select></div>
-  <div><label for="fRole">培訓角色（不受訓留空）</label><select id="fRole">${opts([['','（不受訓）'],...ROLES.map(r=>[r,rl(r)])], ex?ex.role:'師資')}</select></div></div>
-  <label for="fBr">分校</label><select id="fBr">${opts([['',''],...(D.branches||[]).map(b=>[b,b])], ex?.branch||'')}</select>
-  <div class="grid2"><div><label for="fMen">帶教導師</label><select id="fMen">${opts(mentorOpts, ex?.mentor||'')}</select></div><div><label for="fJd">入職日期</label><input id="fJd" type="date" value="${e(ex?.joinDate||today())}"></div></div>
-  <div class="grid2"><div><label for="fPin">${ex&&ex.hasPin?'重設 PIN（留空不變）':'PIN（4–8 位數字）'}</label><input id="fPin" inputmode="numeric" autocomplete="off"></div><div><label for="fNote">備註</label><input id="fNote" value="${e(ex?.note||'')}"></div></div>
-  ${ex?'':'<label class="row" style="color:var(--ink)"><input type="checkbox" id="fFirst" checked style="width:20px;min-height:20px"> 有培訓角色的話，立即派發第 1 階段</label>'}
+  <div class="grid2"><div><label for="fNm">姓名</label><input id="fNm" value="${e(ex?.name||'')}"></div><div><label for="fEm">Google 帳號（登入用 Email）</label><input id="fEm" type="email" value="${e(ex?.email||'')}" placeholder="name@gmail.com"></div></div>
+  <div class="grid2"><div><label for="fBr">分校</label><select id="fBr">${opts([['','請選擇'],...(D.branches||[]).map(b=>[b,b])], ex?.branch||'')}</select></div>
+  <div><label for="fId">身份</label><select id="fId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']], ex?.ident||'新人')}</select></div></div>
+  <div class="grid2"><div><label for="fRole">培訓角色（職務）</label><select id="fRole">${opts([['','（不受訓）'],...ROLES.map(r=>[r,rl(r)])], ex?ex.role:'')}</select></div>
+  <div><label for="fMen">帶教導師</label><select id="fMen">${opts(mentorOpts, ex?.mentor||'')}</select></div></div>
+  <div class="grid2"><div><label for="fJd">到職日期</label><input id="fJd" type="date" value="${e(ex?.joinDate||today())}"></div><div><label for="fNote">備註</label><input id="fNote" value="${e(ex?.note||'')}"></div></div>
+  ${ex?`<p class="mut sm">系統編號 ${e(ex.no)}</p>`:'<label class="row" style="color:var(--ink)"><input type="checkbox" id="fFirst" checked style="width:20px;min-height:20px"> 有培訓角色的話，立即派發第 1 階段</label>'}
   <div class="foot"><button data-x>取消</button><button class="p" id="fGo">${ex?'儲存':'新增'}</button></div>`, d=>{
     d.querySelector('#fGo').onclick = ev => { const g=id=>d.querySelector(id);
-      const o={no:g('#fNo').value.trim(), origNo:ex?.no, name:g('#fNm').value.trim(), email:g('#fEm').value.trim(), ident:g('#fId').value, role:g('#fRole').value, mentor:g('#fMen').value, joinDate:g('#fJd').value, pin:g('#fPin').value.trim(), note:g('#fNote').value.trim(), branch:g('#fBr').value, first:!ex && g('#fFirst').checked};
-      if(!o.no||!o.name) return toast('工號與姓名必填');
-      if(o.pin && !/^\d{4,8}$/.test(o.pin)) return toast('PIN 需為 4–8 位數字');
-      run(ev.target, async()=>{ await api('savePerson', o, !ex); close(); }, ex?'已儲存':'已新增'+(o.pin?'，請把工號與 PIN 告訴對方':''));
+      const o={no:ex?.no, name:g('#fNm').value.trim(), email:g('#fEm').value.trim(), ident:g('#fId').value, role:g('#fRole').value, mentor:g('#fMen').value, joinDate:g('#fJd').value, note:g('#fNote').value.trim(), branch:g('#fBr').value, first:!ex && g('#fFirst').checked};
+      if(!o.name||!o.email) return toast('姓名與 Google 帳號必填');
+      if(o.ident==='新人' && !o.role) return toast('新人請選擇培訓角色');
+      run(ev.target, async()=>{ await api('savePerson', o, !ex); close(); }, ex?'已儲存':'已新增，請對方用這個 Google 帳號登入');
     };
   });
 }
 function dReview(no, ok){
   const p=(D.applicants||[]).find(x=>x.no===no); if(!p) return;
-  const want=(/申請職務：([^｜]+)/.exec(p.note||'')||[])[1]; const guess=ROLES.includes(want)?want:'師資';
-  if(!ok) return dlg(`<h2>拒絕申請</h2><p class="mut">${e(p.name)}（${e(p.no)}・${e(p.branch)}）</p><label for="rR">原因（選填，只有負責人看得到）</label><input id="rR"><div class="foot"><button data-x>取消</button><button class="a" id="fGo">拒絕</button></div>`, d=>{
+  if(!ok) return dlg(`<h2>拒絕申請</h2><p class="mut">${e(p.name)}（${e(p.email)}）</p><label for="rR">原因（選填，只有負責人看得到）</label><input id="rR"><div class="foot"><button data-x>取消</button><button class="a" id="fGo">拒絕</button></div>`, d=>{
     d.querySelector('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('review', no, false, {reason:d.querySelector('#rR').value.trim()}); close(); }, '已拒絕'); });
-  dlg(`<h2>核准：${e(p.name)}</h2><p class="mut sm">${e(p.no)}・${e(p.branch)}・${e(p.note)}</p>
-  <div class="grid2"><div><label for="vId">身份</label><select id="vId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']],'新人')}</select></div>
-  <div><label for="vRole">培訓角色</label><select id="vRole">${opts([['','（不受訓）'],...ROLES.map(r=>[r,rl(r)])], guess)}</select></div></div>
-  <div class="grid2"><div><label for="vMen">帶教導師</label><select id="vMen">${opts([['','（之後再指派）'],...D.mentors.map(m=>[m.no,m.name+'（'+m.no+'）'])],'')}</select></div><div><label for="vJd">到職日期</label><input id="vJd" type="date" value="${e(p.joinDate||today())}"></div></div>
+  dlg(`<h2>核准：${e(p.name)}</h2><p class="mut sm">${e(p.email)}</p>
+  <div class="grid2"><div><label for="vBr">分校</label><select id="vBr">${opts([['','請選擇'],...(D.branches||[]).map(b=>[b,b])],'')}</select></div>
+  <div><label for="vId">身份</label><select id="vId">${opts([['新人','新人'],['導師','職場導師'],['負責人','培訓負責人']],'新人')}</select></div></div>
+  <div class="grid2"><div><label for="vRole">培訓角色（職務）</label><select id="vRole">${opts([['','請選擇（不受訓留空）'],...ROLES.map(r=>[r,rl(r)])],'')}</select></div>
+  <div><label for="vMen">帶教導師</label><select id="vMen">${opts([['','（之後再指派）'],...D.mentors.map(m=>[m.no,m.name])],'')}</select></div></div>
   <label class="row" style="color:var(--ink)"><input type="checkbox" id="vFirst" checked style="width:20px;min-height:20px"> 立即派發第 1 階段</label>
   <div class="foot"><button data-x>取消</button><button class="p" id="fGo">核准</button></div>`, d=>{
     const g=id=>d.querySelector(id);
-    g('#fGo').onclick=ev=>run(ev.target, async()=>{ await api('review', no, true, {ident:g('#vId').value, role:g('#vRole').value, mentor:g('#vMen').value, joinDate:g('#vJd').value, first:g('#vFirst').checked}); close(); }, '已核准 '+p.name);
+    g('#fGo').onclick=ev=>{ if(!g('#vBr').value) return toast('請選擇分校'); if(g('#vId').value==='新人' && !g('#vRole').value) return toast('新人請選擇培訓角色');
+      run(ev.target, async()=>{ await api('review', no, true, {branch:g('#vBr').value, ident:g('#vId').value, role:g('#vRole').value, mentor:g('#vMen').value, first:g('#vFirst').checked}); close(); }, '已核准 '+p.name); };
   });
 }
 function dMentor(no){
-  dlg(`<h2>指派帶教導師</h2><p class="mut">新人：${e(nm(no))}</p><label for="fMen">導師</label><select id="fMen">${opts([['','（清除導師）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no,m.name+'（'+m.no+'）'])], P(no)?.mentor||'')}</select>
+  dlg(`<h2>指派帶教導師</h2><p class="mut">新人：${e(nm(no))}</p><label for="fMen">導師</label><select id="fMen">${opts([['','（清除導師）'],...D.mentors.filter(m=>m.no!==no).map(m=>[m.no,m.name])], P(no)?.mentor||'')}</select>
   <p class="sm mut">名單只列出身份為「導師」或「負責人」的人。</p><div class="foot"><button data-x>取消</button><button class="p" id="fGo">儲存</button></div>`, d=>{
     d.querySelector('#fGo').onclick = ev => run(ev.target, async()=>{ await api('setMentor', no, d.querySelector('#fMen').value); close(); }, '已更新導師');
   });

@@ -1,6 +1,7 @@
 /**
  * 大大升學・新人培訓工作台（Google Sheets + Apps Script 版）
  * 檔案：Code.gs（後端 API）、Lib.gs（5 類角色 × 8 階段內容庫）。畫面在 https://train.dada-win.com（GitHub Pages）。
+ * 登入一律使用 Google 帳號；人員編號（U001…）由系統自動產生。
  * 第一次使用：在編輯器上方選「setup」→ 執行。詳細步驟見「部署說明.md」。
  */
 
@@ -20,9 +21,9 @@ const BRANCHES = ['總部', '善化', '新市', '麻豆', '新化', '德光', '�
 const ACTIVE = p => p && p.ident !== IDENT.pending && p.ident !== IDENT.rejected;
 
 // [程式用名稱, 試算表欄名]
-const PCOLS = [['no','工號'],['name','姓名'],['email','Email'],['ident','身份'],['role','培訓角色'],['mentor','帶教導師工號'],
-  ['joinDate','入職日期'],['stage','目前階段'],['status','狀態'],['note','備註'],['pin','PIN雜湊'],['createdAt','建立時間'],['branch','分校']];
-const TCOLS = [['code','編號'],['no','新人工號'],['role','角色'],['stage','階段'],['title','階段名稱'],['topic','訓練主題'],
+const PCOLS = [['no','編號','工號'],['name','姓名'],['email','Google 帳號','Email'],['ident','身份'],['role','培訓角色'],['mentor','帶教導師編號','帶教導師工號'],
+  ['joinDate','入職日期'],['stage','目前階段'],['status','狀態'],['note','備註'],['pin','PIN雜湊（已停用）','PIN雜湊'],['createdAt','建立時間'],['branch','分校']];
+const TCOLS = [['code','任務編號','編號'],['no','新人編號','新人工號'],['role','角色'],['stage','階段'],['title','階段名稱'],['topic','訓練主題'],
   ['content','訓練內容'],['goal','學習目標'],['assigned','派發日期'],['status','狀態'],['subText','提交成果'],['subAt','提交時間'],
   ['aiConclusion','AI結論'],['aiScore','AI評分'],['aiComment','AI點評'],['aiBy','評分方式'],['note','負責人備註'],
   ['auditStatus','稽核狀態'],['auditScore','稽核評分'],['auditOpinion','稽核意見'],['auditBy','稽核人'],['auditAt','稽核時間'],
@@ -61,10 +62,11 @@ function sheet_(name) {
 function fmtDate_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
 function today_() { return fmtDate_(new Date()); }
 
+function colIdx_(head, c) { let i = head.indexOf(c[1]); if (i < 0 && c[2]) i = head.indexOf(c[2]); return i; }
 function read_(name, cols) {
   const s = sheet_(name), v = s.getDataRange().getValues();
   if (v.length < 2) return [];
-  const head = v[0].map(String), idx = cols.map(c => head.indexOf(c[1]));
+  const head = v[0].map(String), idx = cols.map(c => colIdx_(head, c));
   return v.slice(1).map((r, i) => {
     const o = { _row: i + 2 };
     cols.forEach((c, j) => {
@@ -86,14 +88,14 @@ function toCell_(k, v) {
 }
 function append_(name, cols, o) {
   const s = sheet_(name), head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
-  const row = head.map(h => { const c = cols.find(c => c[1] === h); return c ? toCell_(c[0], o[c[0]]) : ''; });
+  const row = head.map(h => { const c = cols.find(c => c[1] === h || c[2] === h); return c ? toCell_(c[0], o[c[0]]) : ''; });
   s.appendRow(row);
 }
 function update_(name, cols, rowNo, patch) {
   const s = sheet_(name), head = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0].map(String);
   Object.keys(patch).forEach(k => {
     const c = cols.find(c => c[0] === k); if (!c) return;
-    const i = head.indexOf(c[1]); if (i < 0) return;
+    const i = colIdx_(head, c); if (i < 0) return;
     s.getRange(rowNo, i + 1).setValue(toCell_(k, patch[k]));
   });
 }
@@ -101,6 +103,22 @@ function withLock_(fn) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function migrateHeaders_() {
+  const p = PropertiesService.getScriptProperties();
+  if (p.getProperty('HDR_V4')) return;
+  [[SH.P, PCOLS], [SH.T, TCOLS]].forEach(([n, cols]) => {
+    const s = ss_().getSheetByName(n); if (!s || s.getLastColumn() < 1) return;
+    const r = s.getRange(1, 1, 1, s.getLastColumn()), head = r.getValues()[0].map(String);
+    const nh = head.map(h => { const c = cols.find(c => c[2] === h); return c ? c[1] : h; });
+    if (nh.join('|') !== head.join('|')) r.setValues([nh]);
+  });
+  p.setProperty('HDR_V4', '1');
+}
+function nextId_(people) {
+  let max = 0; people.forEach(p => { const m = /^U(\d+)$/.exec(p.no); if (m) max = Math.max(max, +m[1]); });
+  return 'U' + String(max + 1).padStart(3, '0');
 }
 
 // ======================== 身份 ========================
@@ -186,6 +204,7 @@ function logout(token) { if (token) CacheService.getScriptCache().remove('tk_' +
 
 function boot(token, withLib) {
   return safe_(() => {
+    try { migrateHeaders_(); } catch (e) {}
     const w = who_(token), me = w.me;
     const props = PropertiesService.getScriptProperties();
     const roleLabels = {}; Object.keys(LIB.ROLE_META).forEach(r => roleLabels[r] = LIB.ROLE_META[r].label);
@@ -211,25 +230,26 @@ function savePerson(token, o, isNew) {
   return safe_(() => withLock_(() => {
     const w = need_(token, 'mgr');
     o = o || {};
-    const no = String(o.no || '').trim(), name = String(o.name || '').trim();
-    if (!no || !name) throw new Error('工號與姓名必填');
+    const name = String(o.name || '').trim();
     const email = String(o.email || '').trim().toLowerCase();
-    if (email && !/^[^@\s]+@[^@\s]+$/.test(email)) throw new Error('Email 格式不正確');
+    if (!name) throw new Error('姓名必填');
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('請填寫對方登入用的 Google 帳號（Email）');
     const ident = [IDENT.mgr, IDENT.mentor, IDENT.trainee].indexOf(o.ident) >= 0 ? o.ident : IDENT.trainee;
     const role = LIB.STAGES_BY_ROLE[o.role] ? o.role : '';
     if (ident === IDENT.trainee && !role) throw new Error('新人必須選擇培訓角色');
-    const ex = w.people.find(p => p.no === (isNew ? no : String(o.origNo || no)));
-    if (isNew && ex) throw new Error('工號 ' + no + ' 已存在');
+    const ex = isNew ? null : w.people.find(p => p.no === String(o.no || ''));
     if (!isNew && !ex) throw new Error('找不到這位人員');
-    if (email && w.people.some(p => p.email.toLowerCase() === email && p.no !== (ex && ex.no))) throw new Error('這個 Email 已被其他人使用');
-    const rec = { no, name, email, ident, role, mentor: String(o.mentor || ''), joinDate: o.joinDate || '', note: String(o.note || ''), branch: String(o.branch || (ex && ex.branch) || '') };
-    if (o.pin) { if (!/^\d{4,8}$/.test(String(o.pin))) throw new Error('PIN 需為 4–8 位數字'); rec.pin = hash_(String(o.pin)); }
+    const dup = w.people.find(p => p.email.toLowerCase() === email && p.ident !== IDENT.rejected && (!ex || p.no !== ex.no));
+    if (dup) throw new Error('這個 Google 帳號已經是「' + dup.name + '」（' + dup.ident + '）');
+    if (o.mentor && !w.people.some(x => x.no === o.mentor && ACTIVE(x))) throw new Error('找不到這位導師');
+    const rec = { name, email, ident, role, mentor: String(o.mentor || ''), joinDate: o.joinDate || '', note: String(o.note || ''), branch: String(o.branch || (ex && ex.branch) || '') };
     if (isNew) {
-      Object.assign(rec, { stage: role ? 1 : null, status: role ? '培訓中' : '', createdAt: Date.now() });
-      append_(SH.P, PCOLS, rec);
+      const old = w.people.find(p => p.email.toLowerCase() === email && p.ident === IDENT.rejected);
+      const no = old ? old.no : nextId_(w.people);
+      Object.assign(rec, { no, stage: role ? 1 : null, status: role ? '培訓中' : '', createdAt: Date.now() });
+      if (old) update_(SH.P, PCOLS, old._row, rec); else append_(SH.P, PCOLS, rec);
       if (role && o.first) addTask_(no, role, 1, {}, w.me);
     } else {
-      if (ex.no !== no) throw new Error('工號建立後不能修改');
       if (role && !ex.role) { rec.stage = 1; rec.status = '培訓中'; }
       update_(SH.P, PCOLS, ex._row, rec);
     }
@@ -247,31 +267,27 @@ function setMentor(token, no, mentorNo) {
   }));
 }
 
-/** 同仁自行申請加入（不需登入） */
+/** 同仁自行申請加入：必須先用 Google 登入 */
 function apply(o, token) {
   return safe_(() => withLock_(() => {
     o = o || {};
+    const v = token ? (CacheService.getScriptCache().get('tk_' + token) || '') : '';
+    let email = v.indexOf('email:') === 0 ? v.slice(6) : '';
+    if (!email && v.indexOf('no:') === 0) { const q = read_(SH.P, PCOLS).find(p => p.no === v.slice(3)); email = q ? q.email.toLowerCase() : ''; }
+    if (!email) throw new Error('請先用 Google 帳號登入，再申請加入');
     const c = CacheService.getScriptCache(), n = +(c.get('apply_count') || 0);
     if (n >= 60) throw new Error('目前申請人數過多，請 1 小時後再試');
-    const no = String(o.no || '').trim(), name = String(o.name || '').trim(), pin = String(o.pin || '').trim();
-    if (!no || !name) throw new Error('姓名與工號必填');
-    if (!/^[A-Za-z0-9_-]{2,20}$/.test(no)) throw new Error('工號只能是英文、數字（2–20 字）');
-    const verified = token ? (CacheService.getScriptCache().get('tk_' + token) || '') : '';
-    const vEmail = verified.indexOf('email:') === 0 ? verified.slice(6) : '';
-    if (!(vEmail && !pin) && !/^\d{4,8}$/.test(pin)) throw new Error(vEmail ? 'PIN 需為 4–8 位數字（用 Google 登入的可以不設）' : 'PIN 需為 4–8 位數字');
-    if (BRANCHES.indexOf(o.branch) < 0) throw new Error('請選擇所屬分校');
+    const name = String(o.name || '').trim();
+    if (!name) throw new Error('姓名必填');
     const people = read_(SH.P, PCOLS);
-    const ex = people.find(p => p.no === no);
-    if (ex && ex.ident !== IDENT.rejected) throw new Error(ex.ident === IDENT.pending ? '這個工號已經送出申請，請等待審核' : '這個工號已經有帳號，請直接登入');
-    let email = (vEmail || Session.getActiveUser().getEmail() || String(o.email || '')).trim().toLowerCase();
-    if (email && !/^[^@\s]+@[^@\s]+$/.test(email)) throw new Error('Email 格式不正確');
-    if (email && people.some(p => p.email.toLowerCase() === email && p.no !== no && p.ident !== IDENT.rejected)) throw new Error('這個 Email 已被使用');
-    const want = LIB.STAGES_BY_ROLE[o.role] ? o.role : '';
+    const ex = people.find(p => p.email.toLowerCase() === email);
+    if (ex && ex.ident !== IDENT.rejected) throw new Error(ex.ident === IDENT.pending ? '你已經送出申請，請等待審核' : '這個 Google 帳號已經有權限，請重新整理');
+    const no = ex ? ex.no : nextId_(people);
     const rec = { no, name, email, ident: IDENT.pending, role: '', mentor: '', joinDate: o.joinDate || '', stage: null, status: '待審核',
-      note: '申請職務：' + (want || '未填') + (o.note ? '｜' + String(o.note).slice(0, 200) : ''), pin: pin ? hash_(pin) : '', createdAt: Date.now(), branch: o.branch };
+      note: String(o.note || '').slice(0, 200), pin: '', createdAt: Date.now(), branch: '' };
     if (ex) update_(SH.P, PCOLS, ex._row, rec); else append_(SH.P, PCOLS, rec);
     c.put('apply_count', String(n + 1), 3600);
-    if (vEmail && token) c.put('tk_' + token, 'no:' + no, 21600);
+    c.put('tk_' + token, 'no:' + no, 21600);
     return { ok: true };
   }));
 }
@@ -287,7 +303,8 @@ function review(token, no, approve, o) {
     const role = LIB.STAGES_BY_ROLE[o.role] ? o.role : '';
     if (ident === IDENT.trainee && !role) throw new Error('新人必須選擇培訓角色');
     if (o.mentor && !w.people.some(x => x.no === o.mentor && ACTIVE(x))) throw new Error('找不到這位導師');
-    update_(SH.P, PCOLS, p._row, { ident, role, mentor: o.mentor || '', joinDate: o.joinDate || p.joinDate || today_(), stage: role ? 1 : null, status: role ? '培訓中' : '' });
+    if (o.branch && BRANCHES.indexOf(o.branch) < 0) throw new Error('分校不在名單中');
+    update_(SH.P, PCOLS, p._row, { ident, role, branch: o.branch || '', mentor: o.mentor || '', joinDate: o.joinDate || p.joinDate || today_(), stage: role ? 1 : null, status: role ? '培訓中' : '' });
     if (role && o.first) addTask_(no, role, 1, {}, w.me);
     return boot(token);
   }));
@@ -546,8 +563,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('培訓工作台')
     .addItem('① 初始化（第一次執行）', 'setup')
     .addItem('② 設定 Claude API 金鑰', 'menuApiKey')
-    .addItem('③ 設定人員 PIN', 'menuPin')
-    .addItem('④ 設定 Google 登入用戶端 ID', 'menuClientId')
+    .addItem('③ 設定 Google 登入用戶端 ID', 'menuClientId')
     .addSeparator()
     .addItem('立即執行 AI 檢查（全部待檢查）', 'nightlyCheck')
     .addItem('立即寄出今日提醒信', 'morningReminder')
@@ -562,22 +578,9 @@ function menuApiKey() {
   PropertiesService.getScriptProperties().setProperty('ANTHROPIC_API_KEY', k);
   ui.alert('已儲存。工作台的「AI 檢查」按鈕和每晚 00:30 的自動檢查都會使用這把金鑰。');
 }
-function menuPin() {
-  const ui = SpreadsheetApp.getUi();
-  const a = ui.prompt('設定人員 PIN（1/2）', '輸入工號（例如擁有者預設為 ADMIN）', ui.ButtonSet.OK_CANCEL);
-  if (a.getSelectedButton() !== ui.Button.OK) return;
-  const no = a.getResponseText().trim(), p = read_(SH.P, PCOLS).find(x => x.no === no);
-  if (!p) { ui.alert('找不到工號 ' + no); return; }
-  const b = ui.prompt('設定人員 PIN（2/2）', '幫 ' + p.name + ' 設定 4–8 位數字 PIN', ui.ButtonSet.OK_CANCEL);
-  if (b.getSelectedButton() !== ui.Button.OK) return;
-  const pin = b.getResponseText().trim();
-  if (!/^\d{4,8}$/.test(pin)) { ui.alert('PIN 需為 4–8 位數字'); return; }
-  update_(SH.P, PCOLS, p._row, { pin: hash_(pin) });
-  ui.alert('已設定 ' + p.name + ' 的 PIN。');
-}
 
 // ======================== API 對照表 ========================
-const API_ = { boot, login, googleLogin, logout, apply, review, savePerson, setMentor, assign, submit, aiReview, manualScore, decide, audit, saveLinks, batchAi };
+const API_ = { boot, googleLogin, logout, apply, review, savePerson, setMentor, assign, submit, aiReview, manualScore, decide, audit, saveLinks, batchAi };
 
 function menuClientId() {
   const ui = SpreadsheetApp.getUi();
