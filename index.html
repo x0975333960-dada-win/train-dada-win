@@ -429,10 +429,11 @@ function rJourney(){
 }
 
 /* ---------- 教材庫 ---------- */
-const DOCMAP = [['報到導引','onboard'],['行政內容細則','admin-detail'],['WORKDO','workdo'],['善化金牌班務','sop-shanhua'],['新市金牌班務','sop-xinshi'],['業務工作日誌','worklog'],['兒美','kids-english'],['講桌實戰','winter-desk'],['老師更好上手','winter-desk'],['全週期營運','winter-ops'],['品牌規範','brand'],['系統資料庫','sysdb'],['增補手冊','handbook'],['資源總覽','overview'],['授課內容盤點','teacher-inventory'],['資源打包索引','index']];
+const DOCMAP = [['報到導引','onboard'],['行政內容細則','admin-detail'],['WORKDO','workdo'],['善化金牌班務','sop-shanhua'],['新市金牌班務','sop-xinshi'],['業務工作日誌','worklog'],['兒美','kids-english'],['講桌實戰','winter-desk'],['老師更好上手','winter-desk'],['全週期營運','winter-ops'],['品牌規範','brand'],['系統資料庫','sysdb'],['增補手冊','handbook'],['資源總覽','overview'],['授課內容盤點','teacher-inventory'],['資源打包索引','index'],['電招','workdo'],['競品','workdo'],['營業時間','sysdb']];
 function docFor(name){
   const n=String(name||''); const m=DOCMAP.find(([k])=>n.toUpperCase().includes(k.toUpperCase())); if(!m || !DOCS.some(d=>d.id===m[1])) return null;
   const inner=(/[（(]([^）)]+)[）)]/.exec(n)||[])[1]||''; const hints=inner.split(/[／\/、，,＋+]/).map(x=>x.replace(/階段[一二三四五六七八九十～~、]+|\s/g,'').trim()).filter(x=>x.length>=2);
+  if(!hints.length) n.replace(/\.[a-z]+$/i,'').split(/與|和|、|／/).map(x=>x.replace(/表$/,'').trim()).filter(x=>x.length>=2).forEach(x=>hints.push(x));
   const ax=/附件\s*([A-F])/i.exec(n); if(ax) hints.unshift('附件 '+ax[1].toUpperCase(), '附件'+ax[1].toUpperCase());
   return {id:m[1], hints};
 }
